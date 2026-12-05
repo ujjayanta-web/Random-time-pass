@@ -10,13 +10,11 @@ assets/script.js    theme toggle, mobile menu, scroll effects, project filters, 
 
 ## Editing
 
-Open `index.html` and replace everything in `[square brackets]`. Every section has an `<!-- EDIT -->` comment.
-To add an item, copy an existing block (a news `<li>`, a project `<article>`, etc.) and change its text.
+All the content is in `index.html`, filled in from the CV. To add an item, copy an existing block
+(a news `<li>`, a timeline `<li>` under Research experience, a skills card) and change its text.
 
 - **Photo:** save a square image as `assets/photo.jpg`, then in the hero un-comment the `<img>` line and delete the `<span class="initials">` line.
-- **CV:** save it as `assets/cv.pdf`.
-- **Links:** search for `you@example.com`, `your-handle` and `scholar.google.com` and put in your own.
-- **Project filters:** each card's `data-tags` must use the same words as the filter buttons (`research`, `code`, `fun`). Add a new button to add a new category.
+- **CV:** the button currently opens an email asking for the CV. To offer a download, save a PDF as `assets/cv.pdf` and change that link's `href` to `assets/cv.pdf`. Anything in that PDF becomes public.
 - **Colours:** change `--accent` (and `--warm`) at the top of `assets/style.css`. The dark theme has its own copy just below.
 - **Remove a section:** delete its `<section>` block and its link in the `<nav>`.
 
@@ -41,6 +39,6 @@ To get the shorter `https://<your-username>.github.io/`, put these files in a re
 - Sticky header with a scroll-progress bar and the current section highlighted
 - Mobile menu that closes on Escape, an outside click, or choosing a link
 - Content fades in as you scroll, and the page works fully without JavaScript
-- Project cards with category filters and a cursor-following highlight
+- Research timeline, skills cards and coursework tags
 - One-click "Copy BibTeX" for publications
 - Respects `prefers-reduced-motion`, and includes a skip link and visible keyboard focus
