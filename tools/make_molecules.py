@@ -12,7 +12,7 @@ from rdkit.Chem import AllChem
 MOLECULES = [
     # key,       display name,     SMILES,                 formula
     ("geraniol", "Geraniol",       "CC(C)=CCC/C(C)=C/CO",  "C10H18O"),
-    ("benzyl",   "Benzyl bromide", "BrCc1ccccc1",          "C7H7Br"),
+    ("acetophenone", "Acetophenone", "CC(=O)c1ccccc1",      "C8H8O"),
 ]
 
 out = {}

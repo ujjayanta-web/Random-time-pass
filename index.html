@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Ujjayanta Mog · Chemistry, IISER Thiruvananthapuram</title>
-<meta name="description" content="Ujjayanta Mog is a BS-MS chemistry student at IISER Thiruvananthapuram working on organic synthesis, with interests in organometallic chemistry and catalysis." />
+<meta name="description" content="Ujjayanta Mog is from Tripura, India, and is a fourth-year integrated master's (BS-MS) student at IISER Thiruvananthapuram, working in organic synthesis with interests in organometallic chemistry and catalysis." />
 <meta name="author" content="Ujjayanta Mog" />
 <meta name="robots" content="index, follow" />
 <meta name="google-site-verification" content="a0xQwNmVtSyY8Rjwq8WwJXUA-5Yil5q2HpMD_IU9hrk" />
@@ -13,19 +13,18 @@
 <meta property="og:type" content="profile" />
 <meta property="og:site_name" content="Ujjayanta Mog" />
 <meta property="og:title" content="Ujjayanta Mog · Chemistry" />
-<meta property="og:description" content="BS-MS student at IISER Thiruvananthapuram. Organic synthesis, organometallic chemistry and catalysis." />
+<meta property="og:description" content="Fourth-year BS-MS student at IISER Thiruvananthapuram. Organic synthesis, organometallic chemistry and catalysis." />
 <meta property="og:url" content="https://ujjayanta-web.github.io/Random-time-pass/" />
 <meta property="og:image" content="https://ujjayanta-web.github.io/Random-time-pass/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Ujjayanta Mog · Chemistry" />
-<meta name="twitter:description" content="BS-MS student at IISER Thiruvananthapuram. Organic synthesis, organometallic chemistry and catalysis." />
+<meta name="twitter:description" content="Fourth-year BS-MS student at IISER Thiruvananthapuram. Organic synthesis, organometallic chemistry and catalysis." />
 <meta name="twitter:image" content="https://ujjayanta-web.github.io/Random-time-pass/og-image.png" />
 
-<meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#090e1a" media="(prefers-color-scheme: dark)" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='10' fill='%232348d6'/><text x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'>Um</text></svg>" />
+<meta name="theme-color" content="#16171b" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%237a1c2c'/><text x='32' y='43' font-family='Times New Roman,Times,serif' font-size='30' fill='white' text-anchor='middle'>UM</text></svg>" />
 
 <script type="application/ld+json">
 {
@@ -44,6 +43,7 @@
   "url": "https://ujjayanta-web.github.io/Random-time-pass/",
   "email": "mailto:ujjayanta23@iisertvm.ac.in",
   "jobTitle": "BS-MS student, chemistry",
+  "homeLocation": { "@type": "Place", "name": "Tripura, India" },
   "affiliation": { "@type": "CollegeOrUniversity", "name": "IISER Thiruvananthapuram" },
   "alumniOf": { "@type": "CollegeOrUniversity", "name": "IISER Thiruvananthapuram" },
   "knowsAbout": ["Organic synthesis", "Organometallic chemistry", "Catalysis", "Synthetic methodology", "Schlenk line techniques", "Column chromatography", "Mixed-effects models in R"],
@@ -64,7 +64,10 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+<!-- Tinos has the same shapes and spacing as Times New Roman; it is used where Times New Roman is not installed (Android, Linux). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" />
+<link rel="preload" as="image" href="assets/img/campus-1000.webp" type="image/webp" media="(max-width: 760px)" />
+<link rel="preload" as="image" href="assets/img/campus-1600.webp" type="image/webp" media="(min-width: 761px)" />
 <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
@@ -74,354 +77,249 @@
 <!-- ================= TOP BAR ================= -->
 <header class="top" id="top-bar">
   <div class="top-in">
-    <a class="brand" href="#home" aria-label="Ujjayanta Mog, back to top">
-      <span class="tile" aria-hidden="true"><small>23</small>Um</span>
-      <span class="brand-name">Ujjayanta Mog</span>
-    </a>
+    <a class="brand" href="#home">Ujjayanta Mog</a>
 
-    <nav class="links" aria-label="Sections">
-      <a href="#about">About</a>
+    <nav class="links" id="nav" aria-label="Sections">
+      <a href="#interests">Research Interests</a>
       <a href="#research">Research</a>
-      <a href="#skills">Skills</a>
       <a href="#education">Education</a>
+      <a href="#coursework">Coursework</a>
+      <a href="#skills">Skills</a>
       <a href="#contact">Contact</a>
     </nav>
 
-    <button class="round" id="theme" type="button" aria-label="Switch to dark theme">
-      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
-      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.2A8.5 8.5 0 1 1 10.8 3a6.6 6.6 0 0 0 10.2 10.2z"/></svg>
-    </button>
+    <div class="tools">
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch to dark theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.2A8.5 8.5 0 1 1 10.8 3a6.6 6.6 0 0 0 10.2 10.2z"/></svg>
+      </button>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    </div>
   </div>
-  <!-- scroll progress: colourless at the top, turns pink at the end, like a phenolphthalein endpoint -->
-  <div class="titration" aria-hidden="true"><i id="progress"></i></div>
 </header>
 
-<!-- ================= PHONE TAB BAR ================= -->
-<nav class="tabbar" aria-label="Sections">
-  <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2 16.2 9.6v4.8L12 16.8l-4.2-2.4V9.6z"/></svg>Home</a>
-  <a href="#research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5 18.6A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.4L13.5 9V3"/><path d="M7.4 15h9.2"/></svg>Research</a>
-  <a href="#skills"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Skills</a>
-  <a href="#education"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.6c0 1.3 2.5 2.9 5.5 2.9s5.5-1.6 5.5-2.9V11M21.5 9v5"/></svg>Education</a>
-  <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Contact</a>
-</nav>
+<!-- ================= HERO (campus photograph) ================= -->
+<section class="hero" id="home">
+  <picture class="hero-photo">
+    <source type="image/webp" srcset="assets/img/campus-1000.webp 1000w, assets/img/campus-1600.webp 1574w" sizes="100vw" />
+    <img src="assets/img/campus-1600.jpg" srcset="assets/img/campus-1000.jpg 1000w, assets/img/campus-1600.jpg 1574w" sizes="100vw"
+         width="1574" height="660" alt="" fetchpriority="high" decoding="async" />
+  </picture>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="hero-text">
+    <p class="hero-kicker">Chemistry · IISER Thiruvananthapuram</p>
+    <h1>Ujjayanta Mog</h1>
+    <p class="hero-intro">
+      Ujjayanta is from Tripura, India, and is currently a fourth-year integrated master's (BS&#8209;MS) student
+      at IISER Thiruvananthapuram in Kerala. Alongside studies, Ujjayanta loves swimming, cooking and football.
+    </p>
+    <p class="hero-links">
+      <a href="mailto:ujjayanta23@iisertvm.ac.in">Email</a>
+      <a href="https://www.linkedin.com/in/ujjayanta-mog" rel="me noopener">LinkedIn</a>
+      <a href="#research">Research</a>
+    </p>
+  </div>
+</section>
 
 <main id="main">
 
-<!-- ================= HERO ================= -->
-<section class="hero wrap" id="home">
-  <div class="hero-copy">
-    <p class="kicker">Chemistry student · IISER Thiruvananthapuram</p>
-    <h1>Ujjayanta Mog</h1>
-    <p class="lead">
-      I study chemistry at IISER Thiruvananthapuram. Most of my time goes into organic synthesis:
-      building molecules one step at a time, and working out why each reaction gives the product it does.
+<!-- ================= RESEARCH INTERESTS ================= -->
+<section class="sec wrap" id="interests" aria-labelledby="interests-h">
+  <h2 class="reveal" id="interests-h">Research Interests</h2>
+  <div class="prose reveal">
+    <p>
+      I have a strong interest in organic synthesis and organometallic chemistry, particularly in synthetic
+      methodology development and catalytic reaction design. I am keen to deepen my understanding of reaction
+      mechanisms and structure–reactivity relationships through hands-on experience in modern organic synthesis.
     </p>
-    <p class="now">
-      <span class="pulse" aria-hidden="true"></span>
-      <span><b>Right now:</b> a multistep natural product synthesis in Dr. Rajendar Goreti's lab.</span>
+    <p>
+      I am also interested in the design and application of transition-metal catalysts to improve reaction
+      efficiency, selectivity and sustainability. I aim to develop practical skills in multistep synthesis,
+      reaction optimisation and mechanistic analysis.
     </p>
-    <div class="cta">
-      <a class="btn solid" href="#research">See my research</a>
-      <a class="btn" href="mailto:ujjayanta23@iisertvm.ac.in">Email me</a>
-    </div>
-    <ul class="socials">
-      <li><a href="mailto:ujjayanta23@iisertvm.ac.in"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>ujjayanta23@iisertvm.ac.in</a></li>
-      <li><a href="https://www.linkedin.com/in/ujjayanta-mog" rel="me noopener"><svg viewBox="0 0 16 16" aria-hidden="true" class="fill"><path d="M0 1.15C0 .51.53 0 1.18 0h13.64C15.47 0 16 .51 16 1.15v13.7c0 .64-.53 1.15-1.18 1.15H1.18C.53 16 0 15.49 0 14.85zm4.94 12.24V6.17h-2.4v7.22zm-1.2-8.21c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25s-1.36.54-1.36 1.25c0 .7.52 1.25 1.33 1.25zm4.91 8.21V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.64v3.86h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.28 0-1.85.7-2.17 1.2V6.17h-2.4c.03.68 0 7.22 0 7.22z"/></svg>LinkedIn</a></li>
-    </ul>
   </div>
-
-  <figure class="molecule" id="molecule">
-    <div class="mol-stage">
-      <canvas id="mol-canvas" aria-label="A rotating 3D ball-and-stick model of geraniol" role="img"></canvas>
-      <div class="mol-switch" role="group" aria-label="Choose a molecule">
-        <button type="button" data-mol="geraniol" aria-pressed="true">Geraniol</button>
-        <button type="button" data-mol="benzyl" aria-pressed="false">Benzyl bromide</button>
-      </div>
-      <span class="mol-hint" aria-hidden="true">Drag to rotate</span>
-    </div>
-    <figcaption>
-      <p class="mol-title"><b id="mol-name">Geraniol</b> <span id="mol-formula">C<sub>10</sub>H<sub>18</sub>O</span></p>
-      <p>My current synthesis starts from these two molecules.</p>
-      <ul class="cpk" aria-label="Atom colours">
-        <li><i class="c"></i>Carbon</li><li><i class="h"></i>Hydrogen</li><li><i class="o"></i>Oxygen</li><li><i class="br"></i>Bromine</li>
-      </ul>
-    </figcaption>
-  </figure>
+  <p class="keywords reveal"><span>Keywords</span> Organic synthesis · Organometallic chemistry · Synthetic methodology · Catalysis · Reaction mechanisms</p>
 </section>
 
-<!-- ================= RECENT ================= -->
-<section class="sec wrap" id="recent" aria-labelledby="recent-h">
-  <h2 class="head reveal" id="recent-h"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="100" d="M20 3 34.7 11.5v17L20 37 5.3 28.5v-17z"/><path pathLength="100" d="M20 9.5 29.1 14.8M29.1 25.2 20 30.5M10.9 25.2V14.8"/></svg>Recent</h2>
-  <ol class="recent reveal">
-    <li><time datetime="2026-11">Nov 2026</time><p>Finished my minor project on how leaf age changes plant defence in <i>Passiflora foetida</i>.</p></li>
-    <li><time datetime="2026-08">Aug 2026</time><p>Started the minor project at IISER Thiruvananthapuram.</p></li>
-    <li><time datetime="2025-05">May 2025</time><p>Joined Dr. Rajendar Goreti's lab to work on natural product synthesis.</p></li>
-    <li><time datetime="2023">2023</time><p>Started the BS-MS dual degree at IISER Thiruvananthapuram.</p></li>
-  </ol>
+<!-- ================= NEWS ================= -->
+<section class="sec wrap" id="news" aria-labelledby="news-h">
+  <h2 class="reveal" id="news-h">News</h2>
+  <ul class="rows reveal">
+    <li><span class="when">Nov 2026</span><p>Completed a minor project on plant defence and leaf age in <i>Passiflora foetida</i>.</p></li>
+    <li><span class="when">May 2025</span><p>Joined Dr. Rajendar Goreti's laboratory at IISER Thiruvananthapuram to work on natural product synthesis.</p></li>
+    <li><span class="when">2023</span><p>Began the BS-MS dual degree programme at IISER Thiruvananthapuram.</p></li>
+  </ul>
 </section>
 
-<!-- ================= ABOUT ================= -->
-<section class="sec wrap" id="about" aria-labelledby="about-h">
-  <h2 class="head reveal" id="about-h"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="100" d="M20 3 34.7 11.5v17L20 37 5.3 28.5v-17z"/><path pathLength="100" d="M20 9.5 29.1 14.8M29.1 25.2 20 30.5M10.9 25.2V14.8"/></svg>What I want to work on</h2>
-  <div class="about">
-    <div class="prose reveal">
-      <p>
-        I'm most interested in <b>organic synthesis</b> and <b>organometallic chemistry</b>, and in particular
-        in developing new synthetic methods and designing catalytic reactions. I want to understand reactions
-        properly: their mechanisms, and how a molecule's structure decides how it reacts.
-      </p>
-      <p>
-        I'm also interested in <b>transition-metal catalysts</b> and how they can make reactions more efficient,
-        more selective and less wasteful. Over the next few years I want to get much better at long multistep
-        syntheses, at optimising reactions, and at working out mechanisms.
-      </p>
-    </div>
-    <ul class="topics reveal" aria-label="Topics">
-      <li>Organic synthesis</li>
-      <li>Organometallic chemistry</li>
-      <li>Synthetic methodology</li>
-      <li>Catalytic reaction design</li>
-      <li>Transition-metal catalysis</li>
-      <li>Reaction mechanisms</li>
-      <li>Structure and reactivity</li>
-      <li>Greener reactions</li>
-    </ul>
-  </div>
-</section>
-
-<!-- ================= RESEARCH ================= -->
+<!-- ================= RESEARCH EXPERIENCE ================= -->
 <section class="sec wrap" id="research" aria-labelledby="research-h">
-  <h2 class="head reveal" id="research-h"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="100" d="M20 3 34.7 11.5v17L20 37 5.3 28.5v-17z"/><path pathLength="100" d="M20 9.5 29.1 14.8M29.1 25.2 20 30.5M10.9 25.2V14.8"/></svg>Research</h2>
+  <h2 class="reveal" id="research-h">Research Experience</h2>
 
-  <!-- ---- Lab work ---- -->
-  <article class="project reveal">
-    <header class="project-head">
-      <p class="when"><span class="live">Ongoing</span>May 2025 to now</p>
+  <article class="entry reveal">
+    <p class="when">May 2025 – present</p>
+    <div class="entry-body">
       <h3>Multistep synthesis towards a natural product</h3>
-      <p class="where">Dr. Rajendar Goreti's lab · IISER Thiruvananthapuram</p>
-    </header>
-    <p class="project-text">
-      The route starts from geraniol and benzyl bromide. I've scaled reactions up from 1&nbsp;g to 25&nbsp;g,
-      handled air- and moisture-sensitive and hazardous reagents on a Schlenk line under inert gas, and run
-      reactions at −78&nbsp;°C. I follow every reaction by TLC, then purify the product by column
-      chromatography and rotary evaporation.
-    </p>
+      <p class="org">Dr. Rajendar Goreti's Laboratory, IISER Thiruvananthapuram</p>
+      <ul class="bullets">
+        <li>Carried out a multistep synthesis towards a natural product starting from geraniol and acetophenone, and scaled up reactions from 1&nbsp;g to 25&nbsp;g.</li>
+        <li>Performed alcohol protections, coupling reactions, oxidation of alcohols, epoxidation, ozonolysis, reduction of alkenes and ketones, and Grignard and Wittig reactions.</li>
+        <li>Handled air- and moisture-sensitive and hazardous reagents under inert conditions using Schlenk-line techniques, including reactions at −78&nbsp;°C.</li>
+        <li>Monitored reactions by TLC and purified products by column chromatography and rotary evaporation.</li>
+      </ul>
 
-    <div class="bench">
-      <!-- Scale-up flask -->
-      <div class="instrument" id="flask">
-        <svg viewBox="0 0 120 140" aria-hidden="true">
-          <defs><clipPath id="flask-clip"><path d="M50 8h20v38c22 7 36 26 36 46a46 46 0 0 1-92 0c0-20 14-39 36-46z"/></clipPath></defs>
-          <g clip-path="url(#flask-clip)">
-            <rect class="liquid" x="0" y="0" width="120" height="140"/>
-            <circle class="bubble b1" cx="45" cy="128" r="3"/><circle class="bubble b2" cx="66" cy="132" r="2.2"/><circle class="bubble b3" cx="78" cy="126" r="2.6"/>
-          </g>
-          <path class="glass" d="M50 8h20v38c22 7 36 26 36 46a46 46 0 0 1-92 0c0-20 14-39 36-46z"/>
-          <path class="glass" d="M45 8h30"/>
-        </svg>
-        <div class="readout"><b><span class="count" data-from="1" data-to="25">1</span>&nbsp;g</b><span>Largest scale so far, up from 1&nbsp;g</span></div>
-      </div>
-
-      <!-- Cold bath thermometer -->
-      <div class="instrument" id="thermo">
-        <svg viewBox="0 0 120 140" aria-hidden="true">
-          <rect class="glass" x="52" y="8" width="16" height="100" rx="8"/>
-          <circle class="glass" cx="60" cy="118" r="14"/>
-          <circle class="mercury" cx="60" cy="118" r="10"/>
-          <rect class="mercury col" x="56" y="20" width="8" height="98" rx="4"/>
-          <g class="ticks"><path d="M72 24h8M72 44h5M72 64h8M72 84h5M72 104h8"/></g>
-          <g class="frost"><path d="M24 40l6 6m0-6-6 6M27 37v12M21 43h12"/><path d="M28 86l5 5m0-5-5 5M30.5 83.5v10M25.5 88.5h10"/><path d="M94 60l5 5m0-5-5 5M96.5 57.5v10M91.5 62.5h10"/></g>
-        </svg>
-        <div class="readout"><b><span class="count" data-from="25" data-to="-78">25</span>&nbsp;°C</b><span>Low-temperature reactions in a dry-ice bath</span></div>
-      </div>
-
-      <!-- TLC plate -->
-      <div class="instrument" id="tlc">
-        <svg viewBox="0 0 120 140" aria-hidden="true">
-          <rect class="plate" x="30" y="6" width="60" height="124" rx="3"/>
-          <rect class="front" x="30" y="6" width="60" height="124" rx="3"/>
-          <path class="baseline" d="M34 112h52"/>
-          <circle class="spot s1" cx="45" cy="70" r="4.5"/>
-          <circle class="spot s2" cx="60" cy="44" r="4.5"/>
-          <circle class="spot s3" cx="60" cy="70" r="4"/>
-          <circle class="spot s4" cx="75" cy="44" r="4.5"/>
-          <text x="45" y="124">SM</text><text x="60" y="124">co</text><text x="75" y="124">P</text>
-        </svg>
-        <div class="readout"><b>TLC</b><span>How I check every reaction before workup</span></div>
-      </div>
-    </div>
-
-    <h4 class="sub">Reactions I've run in this project</h4>
-    <ul class="reactions">
-      <li><b>Alcohol protection</b><code>R–OH <i>→</i> R–OPG</code><p>Masks an alcohol so it survives the next steps.</p></li>
-      <li><b>Coupling reactions</b><code>R–X + R′ <i>→</i> R–R′</code><p>Join two fragments into one.</p></li>
-      <li><b>Alcohol oxidation</b><code>R–CH<sub>2</sub>OH <i>→</i> R–CHO</code><p>Turns an alcohol into a carbonyl.</p></li>
-      <li><b>Epoxidation</b><code>C=C <i>→</i> epoxide</code><p>Adds one oxygen across a double bond.</p></li>
-      <li><b>Ozonolysis</b><code>C=C <i>→</i> C=O + O=C</code><p>Cuts a double bond into two carbonyls.</p></li>
-      <li><b>Alkene reduction</b><code>C=C <i>→</i> CH–CH</code><p>Saturates a double bond.</p></li>
-      <li><b>Ketone reduction</b><code>C=O <i>→</i> CH–OH</code><p>Turns a ketone into an alcohol.</p></li>
-      <li><b>Grignard reaction</b><code>RMgX + C=O <i>→</i> C–OH</code><p>Makes a new C–C bond and an alcohol.</p></li>
-      <li><b>Wittig reaction</b><code>C=O + Ph<sub>3</sub>P=CHR <i>→</i> C=CHR</code><p>Swaps a carbonyl for a double bond.</p></li>
-    </ul>
-    <p class="swipe-hint" aria-hidden="true">Swipe for more →</p>
-  </article>
-
-  <!-- ---- Minor project ---- -->
-  <article class="project reveal">
-    <header class="project-head">
-      <p class="when">Aug to Nov 2026</p>
-      <h3>Plant defence and leaf age in <i>Passiflora foetida</i></h3>
-      <p class="where">Minor project · IISER Thiruvananthapuram</p>
-    </header>
-    <p class="project-text">
-      I looked at whether a plant's physical defences against herbivores change as its leaves get older.
-      I sorted leaves into three age classes, counted their trichomes (the small hairs on the leaf, both
-      glandular and non-glandular) and measured leaf thickness. Then I analysed the data in R.
-    </p>
-
-    <ol class="design" aria-label="Study design">
-      <li class="step">
-        <span class="step-n">1</span>
-        <h5>Sort leaves by age</h5>
-        <div class="leaves" aria-hidden="true">
-          <svg viewBox="0 0 40 40"><path d="M20 34C10 26 10 14 20 6c10 8 10 20 0 28zM20 34V10"/></svg>
-          <svg viewBox="0 0 40 40"><path d="M20 36C6 27 6 12 20 3c14 9 14 24 0 33zM20 36V8"/></svg>
-          <svg viewBox="0 0 40 40"><path d="M20 38C2 28 2 10 20 1c18 9 18 27 0 37zM20 38V6"/></svg>
+      <figure class="figure">
+        <div class="models">
+          <div class="model">
+            <canvas data-mol="geraniol" role="img" aria-label="Rotating 3D ball-and-stick model of geraniol"></canvas>
+            <p><b>(a)</b> Geraniol, C<sub>10</sub>H<sub>18</sub>O</p>
+          </div>
+          <div class="model">
+            <canvas data-mol="acetophenone" role="img" aria-label="Rotating 3D ball-and-stick model of acetophenone"></canvas>
+            <p><b>(b)</b> Acetophenone, C<sub>8</sub>H<sub>8</sub>O</p>
+          </div>
         </div>
-        <p>Young, intermediate and mature</p>
-      </li>
-      <li class="step">
-        <span class="step-n">2</span>
-        <h5>Measure each leaf</h5>
-        <p><b>Trichomes:</b> glandular and non-glandular, counted</p>
-        <p><b>Thickness:</b> measured for each leaf</p>
-      </li>
-      <li class="step">
-        <span class="step-n">3</span>
-        <h5>Model in R</h5>
-        <p><b>GLMM</b> for the trichome counts</p>
-        <p><b>LMM</b> for leaf thickness</p>
-        <p class="note">Plant included as a random effect</p>
-      </li>
-    </ol>
+        <figcaption>
+          <b>Figure 1.</b> The two starting materials of the synthesis, shown as 3D ball-and-stick models
+          (carbon grey, oxygen red, hydrogen white). Drag a model to rotate it.
+        </figcaption>
+      </figure>
+    </div>
   </article>
-</section>
 
-<!-- ================= SKILLS ================= -->
-<section class="sec wrap" id="skills" aria-labelledby="skills-h">
-  <h2 class="head reveal" id="skills-h"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="100" d="M20 3 34.7 11.5v17L20 37 5.3 28.5v-17z"/><path pathLength="100" d="M20 9.5 29.1 14.8M29.1 25.2 20 30.5M10.9 25.2V14.8"/></svg>Skills</h2>
-  <p class="section-note reveal">Laid out like a periodic table, grouped by colour.</p>
-
-  <ul class="legend reveal" aria-label="Skill groups">
-    <li><i class="g-lab"></i>Lab techniques</li>
-    <li><i class="g-spec"></i>Spectroscopy</li>
-    <li><i class="g-data"></i>Data analysis</li>
-    <li><i class="g-soft"></i>Software</li>
-    <li><i class="g-lang"></i>Languages</li>
-  </ul>
-
-  <ul class="ptable">
-    <li class="g-lab"><small>1</small><b>Rx</b><span>Reaction setup</span></li>
-    <li class="g-lab"><small>2</small><b>Sl</b><span>Schlenk line</span></li>
-    <li class="g-lab"><small>3</small><b>Cc</b><span>Column chromatography</span></li>
-    <li class="g-lab"><small>4</small><b>Tl</b><span>TLC</span></li>
-    <li class="g-lab"><small>5</small><b>Rv</b><span>Rotary evaporator</span></li>
-    <li class="g-spec"><small>6</small><b>Nm</b><span>NMR</span></li>
-    <li class="g-spec"><small>7</small><b>Ir</b><span>IR</span></li>
-    <li class="g-spec"><small>8</small><b>Uv</b><span>UV-Vis</span></li>
-    <li class="g-data"><small>9</small><b>St</b><span>Statistics in R</span></li>
-    <li class="g-data"><small>10</small><b>Gm</b><span>GLMM</span></li>
-    <li class="g-data"><small>11</small><b>Lm</b><span>LMM</span></li>
-    <li class="g-data"><small>12</small><b>Dv</b><span>Data visualisation</span></li>
-    <li class="g-soft"><small>13</small><b>R</b><span>R</span></li>
-    <li class="g-soft"><small>14</small><b>Mo</b><span>MS Office</span></li>
-    <li class="g-lang"><small>15</small><b>En</b><span>English</span></li>
-    <li class="g-lang"><small>16</small><b>Hi</b><span>Hindi</span></li>
-    <li class="g-lang"><small>17</small><b>Bn</b><span>Bengali</span></li>
-  </ul>
+  <article class="entry reveal">
+    <p class="when">Aug 2026 – Nov 2026</p>
+    <div class="entry-body">
+      <h3>Plant defence in relation to leaf age in <i>Passiflora foetida</i></h3>
+      <p class="org">Minor Project, IISER Thiruvananthapuram</p>
+      <ul class="bullets">
+        <li>Studied how physical defence traits against herbivores change between young, intermediate and mature leaves.</li>
+        <li>Counted glandular and non-glandular trichomes and measured leaf thickness for each leaf age class.</li>
+        <li>Analysed the data in R using generalised linear mixed models (GLMMs) for trichome counts and linear mixed models (LMMs) for leaf thickness, with plant as a random effect.</li>
+      </ul>
+    </div>
+  </article>
 </section>
 
 <!-- ================= EDUCATION ================= -->
 <section class="sec wrap" id="education" aria-labelledby="edu-h">
-  <h2 class="head reveal" id="edu-h"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="100" d="M20 3 34.7 11.5v17L20 37 5.3 28.5v-17z"/><path pathLength="100" d="M20 9.5 29.1 14.8M29.1 25.2 20 30.5M10.9 25.2V14.8"/></svg>Education</h2>
-
-  <div class="schools">
-    <div class="school reveal">
-      <p class="years">2023 to now</p>
-      <h3>IISER Thiruvananthapuram</h3>
-      <p class="degree">BS-MS Dual Degree</p>
-      <p>Indian Institute of Science Education and Research, Vithura, Kerala</p>
+  <h2 class="reveal" id="edu-h">Education</h2>
+  <article class="entry reveal">
+    <p class="when">2023 – present</p>
+    <div class="entry-body">
+      <h3>Indian Institute of Science Education and Research (IISER) Thiruvananthapuram</h3>
+      <p class="org">BS-MS Dual Degree (integrated master's), fourth year</p>
+      <p class="place">Vithura, Thiruvananthapuram, Kerala</p>
     </div>
-    <div class="school reveal">
-      <p class="years">2020 to 2022</p>
+  </article>
+  <article class="entry reveal">
+    <p class="when">2020 – 2022</p>
+    <div class="entry-body">
       <h3>Sabroom English Medium Higher Secondary School</h3>
-      <p class="degree">Higher Secondary</p>
-      <p>Sabroom, South Tripura, Tripura</p>
+      <p class="org">Higher Secondary</p>
+      <p class="place">Sabroom, South Tripura, Tripura</p>
     </div>
-  </div>
+  </article>
+</section>
 
-  <h4 class="sub reveal">Courses I've taken</h4>
+<!-- ================= COURSEWORK ================= -->
+<section class="sec wrap" id="coursework" aria-labelledby="course-h">
+  <h2 class="reveal" id="course-h">Coursework</h2>
+  <p class="section-note reveal">Chemistry and related courses completed at IISER Thiruvananthapuram, 2023–2026.</p>
+
   <div class="courses reveal">
     <details open>
-      <summary>Organic</summary>
+      <summary>Organic Chemistry</summary>
       <ul>
-        <li>Advanced Organic Chemistry</li>
-        <li>Advanced Organic Chemistry II <em>ongoing</em></li>
+        <li>Basic Organic and Inorganic Chemistry I and II</li>
+        <li>Chemistry of Biomolecules and Heterocycles</li>
         <li>Organic Chemistry: Reactions and Mechanisms</li>
         <li>Organic Chemistry: Synthetic Methods</li>
+        <li>Advanced Organic Chemistry</li>
       </ul>
     </details>
     <details open>
-      <summary>Inorganic</summary>
+      <summary>Inorganic Chemistry</summary>
       <ul>
-        <li>Organometallic Chemistry</li>
+        <li>Atomic Structure and Chemical Bonding</li>
         <li>Coordination Chemistry</li>
+        <li>Organometallic Chemistry</li>
+        <li>Bioinorganic Chemistry</li>
         <li>Main Group Chemistry</li>
       </ul>
     </details>
     <details open>
-      <summary>Physical and spectroscopy</summary>
+      <summary>Physical and Theoretical Chemistry</summary>
       <ul>
-        <li>Instrumental Methods for Structure Determination</li>
-        <li>Biomolecular Spectroscopy and Mass Spectroscopy</li>
-        <li>Theoretical Spectroscopy</li>
+        <li>Basic Physical Chemistry I</li>
+        <li>Physical Chemistry II</li>
         <li>Quantum Chemistry</li>
         <li>Chemical and Statistical Thermodynamics</li>
+        <li>Theoretical Spectroscopy</li>
       </ul>
     </details>
     <details open>
-      <summary>Materials and lab</summary>
+      <summary>Spectroscopy and Structure</summary>
       <ul>
-        <li>Soft Matter and Polymers <em>ongoing</em></li>
+        <li>Instrumental Methods for Structure Determination</li>
+        <li>Biomolecular Spectroscopy and Mass Spectroscopy</li>
+        <li>Structural Biology</li>
+        <li>Biochemistry</li>
+      </ul>
+    </details>
+    <details open>
+      <summary>Laboratory</summary>
+      <ul>
+        <li>Chemistry Lab I and II</li>
         <li>Advanced Chemistry Lab I and II</li>
       </ul>
     </details>
+    <details open>
+      <summary>Computing and Data</summary>
+      <ul>
+        <li>Introduction to Programming in C/C++</li>
+        <li>Numeric Computing</li>
+        <li>Data Analysis and Visualisation</li>
+        <li>Scientific Computing and Data Visualisation</li>
+      </ul>
+    </details>
   </div>
+  <p class="current reveal"><span>Currently taking</span> Advanced Organic Chemistry II · Soft Matter and Polymers</p>
+</section>
+
+<!-- ================= SKILLS ================= -->
+<section class="sec wrap" id="skills" aria-labelledby="skills-h">
+  <h2 class="reveal" id="skills-h">Skills</h2>
+  <table class="skills reveal">
+    <tbody>
+      <tr><th scope="row">Laboratory techniques</th><td>Reaction setup, Schlenk-line techniques, column chromatography, thin-layer chromatography (TLC), rotary evaporation</td></tr>
+      <tr><th scope="row">Spectroscopy</th><td>NMR, IR and UV-Vis spectroscopy</td></tr>
+      <tr><th scope="row">Data analysis</th><td>Statistical analysis in R, mixed-effects models (GLMM, LMM), data visualisation</td></tr>
+      <tr><th scope="row">Software</th><td>R, Microsoft Office</td></tr>
+      <tr><th scope="row">Languages</th><td>English, Hindi, Bengali</td></tr>
+    </tbody>
+  </table>
 </section>
 
 </main>
 
 <!-- ================= CONTACT ================= -->
 <section class="contact" id="contact" aria-labelledby="contact-h">
-  <div class="wrap contact-in">
-    <div class="reveal">
-      <h2 id="contact-h">Get in touch</h2>
-      <p>I'm happy to hear about research opportunities in synthesis and catalysis, or just to talk chemistry. Email is the quickest way to reach me. My CV and references are available on request.</p>
-    </div>
-    <div class="contact-actions reveal">
-      <a class="mail" href="mailto:ujjayanta23@iisertvm.ac.in">ujjayanta23@iisertvm.ac.in</a>
-      <div class="contact-btns">
-        <a class="btn solid" href="mailto:ujjayanta23@iisertvm.ac.in?subject=CV%20request">Ask for my CV</a>
-        <a class="btn ghost" href="https://www.linkedin.com/in/ujjayanta-mog" rel="me noopener">LinkedIn</a>
-      </div>
-    </div>
+  <div class="wrap contact-in reveal">
+    <h2 id="contact-h">Contact</h2>
+    <p>I welcome enquiries about research opportunities in synthesis and catalysis. My CV and references are available on request.</p>
+    <dl class="contact-list">
+      <dt>Email</dt><dd><a href="mailto:ujjayanta23@iisertvm.ac.in">ujjayanta23@iisertvm.ac.in</a></dd>
+      <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/ujjayanta-mog" rel="me noopener">linkedin.com/in/ujjayanta-mog</a></dd>
+      <dt>Address</dt><dd>IISER Thiruvananthapuram, Maruthamala P.O., Vithura, Thiruvananthapuram, Kerala 695551, India</dd>
+    </dl>
   </div>
 </section>
 
 <footer class="foot">
   <div class="wrap foot-in">
     <span>© <span id="year">2026</span> Ujjayanta Mog</span>
-    <span>Molecule models made with RDKit</span>
+    <span>Molecular models generated with RDKit</span>
   </div>
 </footer>
 
