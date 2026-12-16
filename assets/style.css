@@ -166,7 +166,6 @@ html.theming, html.theming * { transition: background-color .35s ease, color .35
 /* skills: a plain two-column table */
 .skills { width: 100%; border-collapse: collapse; font-size: 18px; }
 .skills th, .skills td { padding: 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
-.skills tr:first-child th, .skills tr:first-child td { border-top: 1px solid var(--rule); }
 .skills th { width: 230px; padding-right: 24px; font-weight: 700; }
 .skills td { color: var(--ink-2); }
 
@@ -245,8 +244,7 @@ html.theming, html.theming * { transition: background-color .35s ease, color .35
 
   .skills, .skills tbody, .skills tr, .skills th, .skills td { display: block; width: auto; }
   .skills tr { padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  .skills tr:first-child { border-top: 1px solid var(--rule); }
-  .skills th, .skills td, .skills tr:first-child th, .skills tr:first-child td { border: 0; padding: 0; }
+  .skills th, .skills td { border: 0; padding: 0; }
   .skills td { margin-top: 2px; }
 
   .contact-list { grid-template-columns: minmax(0, 1fr); gap: 0; }

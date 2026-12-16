@@ -22,7 +22,7 @@ tools/make_molecules.py regenerates assets/molecules.js
 - **Research Interests**, then **News**.
 - **Research Experience:** the natural product synthesis, with a figure of the two starting materials
   (geraniol and acetophenone) as rotating 3D models, and the *Passiflora foetida* minor project.
-- **Education**, **Coursework** (completed courses, grouped by area), **Skills** (a plain table) and **Contact**.
+- **Skills** (a plain table), then **Education**, **Coursework** (completed courses, grouped by area) and **Contact**.
 
 Kept off the site on purpose: grades and CGPA, roll number, phone number, references, and the upcoming internship.
 
@@ -35,8 +35,8 @@ text and one maroon accent. A dark theme follows the visitor's device and can be
 |---|---|---|
 | Navigation | links across the top bar | "Menu" button that opens a list |
 | Dates | in a column to the left of each entry | above each entry |
-| Coursework | three columns | folding groups, first one open |
 | Skills | two-column table | stacked rows |
+| Coursework | three columns | folding groups, first one open |
 
 ## Editing
 
