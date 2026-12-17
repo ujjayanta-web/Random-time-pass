@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Pass Arcade</title>
+<meta name="claude:search" content="A free browser game arcade with eight small games: an orbit-hopping dodger, a brick breaker, a snake-style comet game, a slide-and-merge puzzle with chemical elements, a memory card match, four in a row against the computer, a falling-words typing game and a reaction-time test. Tomato red, deep grape and sunshine yellow, with an illustrated arcade cabinet that plays a demo. Best scores and time played are kept in the browser.">
+<meta name="description" content="Eight small games that run in your browser: Orbit, Brick Storm, Comet, Fusion, Memory Grid, Four in a Row, Type Rush and Reflex. Nothing to install, no sign-up.">
+<link rel="canonical" href="https://ujjayanta-web.github.io/Random-time-pass/games/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Time Pass Arcade">
+<meta property="og:description" content="Eight small games that run in your browser. Nothing to install, no sign-up.">
+<meta property="og:url" content="https://ujjayanta-web.github.io/Random-time-pass/games/">
+<meta name="theme-color" content="#ff5b3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='2' y='2' width='32' height='32' rx='9' fill='%23ff5b3a'/%3E%3Ccircle cx='11' cy='11' r='3.4' fill='%231d1530'/%3E%3Ccircle cx='18' cy='18' r='3.4' fill='%231d1530'/%3E%3Ccircle cx='25' cy='25' r='3.4' fill='%231d1530'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="arcade.js"></script>
+<script defer src="g/orbit.js"></script>
+<script defer src="g/brick.js"></script>
+<script defer src="g/comet.js"></script>
+<script defer src="g/fusion.js"></script>
+<script defer src="g/memory.js"></script>
+<script defer src="g/four.js"></script>
+<script defer src="g/type.js"></script>
+<script defer src="g/reflex.js"></script>
+</head>
+<body>
+
+<!-- ================= HUB ================= -->
+<div id="hub">
+  <a class="skip" href="#games">Skip to the games</a>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="logo" href="#top">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="9" fill="#1d1530"/><circle cx="11" cy="11" r="3.4" fill="#ffd23f"/><circle cx="18" cy="18" r="3.4" fill="#ffd23f"/><circle cx="25" cy="25" r="3.4" fill="#ffd23f"/></svg>
+        <span>Time Pass Arcade</span>
+      </a>
+      <nav aria-label="Sections"><a href="#games">Games</a><a href="#stats">Stats</a></nav>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1>Time Pass Arcade</h1>
+        <p class="lede">Eight small games that run right here in your browser, on a phone or a computer. Nothing to install, no sign-up, and your best scores stay on this device.</p>
+        <div class="cta">
+          <button class="btn btn-ink" id="rand" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/></svg>
+            Play a random game
+          </button>
+          <a class="btn btn-line" href="#games">Browse all eight</a>
+        </div>
+        <p class="resume" id="resume" hidden></p>
+      </div>
+
+      <div class="cab" aria-hidden="true">
+        <svg viewBox="0 0 400 520">
+          <circle cx="214" cy="232" r="214" fill="#ff7656"/>
+          <circle cx="214" cy="232" r="158" fill="#ffd23f"/>
+          <circle cx="214" cy="232" r="158" fill="none" stroke="#ffe27a" stroke-width="10" stroke-dasharray="1 26" stroke-linecap="round"/>
+
+          <!-- floating dice and coin -->
+          <g transform="translate(34 132) rotate(-14)"><g class="float">
+            <rect x="-28" y="-23" width="56" height="56" rx="13" fill="#e2c9ad"/>
+            <rect x="-28" y="-28" width="56" height="56" rx="13" fill="#fff6ea"/>
+            <g fill="#1d1530"><circle cx="-13" cy="-13" r="5"/><circle cx="13" cy="-13" r="5"/><circle cx="0" cy="0" r="5"/><circle cx="-13" cy="13" r="5"/><circle cx="13" cy="13" r="5"/></g>
+          </g></g>
+          <g transform="translate(362 318) rotate(16)"><g class="float f2">
+            <rect x="-22" y="-18" width="44" height="44" rx="11" fill="#c23a6a"/>
+            <rect x="-22" y="-22" width="44" height="44" rx="11" fill="#ff6fa3"/>
+            <g fill="#fff6ea"><circle cx="-9" cy="-9" r="4.2"/><circle cx="9" cy="9" r="4.2"/></g>
+          </g></g>
+          <g transform="translate(356 96)"><g class="float f3">
+            <circle r="19" fill="#e0a300"/>
+            <circle r="19" cy="-3" fill="#ffd23f"/>
+            <circle r="12" cy="-3" fill="none" stroke="#e0a300" stroke-width="3"/>
+            <path d="M-4 -9h8v12h-8z" fill="#e0a300"/>
+          </g></g>
+          <path d="M46 352l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#fff6ea"/>
+
+          <!-- floor shadow -->
+          <ellipse cx="210" cy="496" rx="158" ry="13" fill="#c73a20"/>
+
+          <!-- cabinet: side (shadow plane) -->
+          <path d="M296 30 L344 54 L344 472 L296 494 Z" fill="#120c22"/>
+          <path d="M300 150 L344 170 L344 186 L300 166 Z" fill="#ffd23f"/>
+          <path d="M300 174 L344 194 L344 204 L300 184 Z" fill="#ff5b3a"/>
+          <path d="M300 25 L350 48 L344 58 L296 36 Z" fill="#1d1530"/>
+          <!-- front -->
+          <rect x="78" y="30" width="222" height="464" rx="12" fill="#2a2045"/>
+          <rect x="78" y="30" width="9" height="464" rx="4.5" fill="#4a3c76"/>
+          <rect x="72" y="20" width="234" height="20" rx="8" fill="#3b2f60"/>
+          <rect x="72" y="20" width="234" height="5" rx="2.5" fill="#5a4a8c"/>
+          <!-- marquee -->
+          <rect x="92" y="46" width="194" height="52" rx="8" fill="#ffd23f"/>
+          <rect x="92" y="46" width="194" height="9" rx="4.5" fill="#ffe98f"/>
+          <text x="189" y="82" text-anchor="middle" font-family="Bungee, 'Arial Black', sans-serif" font-size="25" fill="#1d1530">TIME PASS</text>
+          <!-- screen bezel -->
+          <rect x="94" y="108" width="188" height="170" rx="14" fill="#0d0919"/>
+          <rect x="98" y="112" width="180" height="162" rx="11" fill="none" stroke="#231a3c" stroke-width="2"/>
+          <!-- control panel -->
+          <path d="M84 290 L294 290 L320 334 L58 334 Z" fill="#3b2f60"/>
+          <path d="M84 290 L294 290 L296 294 L82 294 Z" fill="#5a4a8c"/>
+          <path d="M58 334 L320 334 L320 360 L58 360 Z" fill="#221a3a"/>
+          <ellipse cx="120" cy="318" rx="17" ry="6" fill="#120c22"/>
+          <rect x="117" y="292" width="6" height="26" rx="3" fill="#c9c0dc"/>
+          <circle cx="120" cy="289" r="12" fill="#ff5b3a"/>
+          <circle cx="115.5" cy="284.5" r="4" fill="#ffb09c"/>
+          <g>
+            <ellipse cx="184" cy="321" rx="12" ry="6" fill="#120c22"/><ellipse cx="184" cy="317" rx="12" ry="6" fill="#ffd23f"/>
+            <ellipse cx="220" cy="321" rx="12" ry="6" fill="#120c22"/><ellipse cx="220" cy="317" rx="12" ry="6" fill="#7fd3ff"/>
+            <ellipse cx="256" cy="321" rx="12" ry="6" fill="#120c22"/><ellipse cx="256" cy="317" rx="12" ry="6" fill="#ff6fa3"/>
+            <ellipse cx="202" cy="305" rx="9" ry="4.5" fill="#120c22"/><ellipse cx="202" cy="302" rx="9" ry="4.5" fill="#fff6ea"/>
+            <ellipse cx="238" cy="305" rx="9" ry="4.5" fill="#120c22"/><ellipse cx="238" cy="302" rx="9" ry="4.5" fill="#fff6ea"/>
+          </g>
+          <!-- coin door -->
+          <rect x="146" y="392" width="86" height="74" rx="7" fill="#1d1530"/>
+          <rect x="146" y="392" width="86" height="4" rx="2" fill="#3b2f60"/>
+          <rect x="163" y="406" width="15" height="26" rx="3" fill="#ff5b3a"/>
+          <rect x="200" y="406" width="15" height="26" rx="3" fill="#ff5b3a"/>
+          <rect x="168.5" y="411" width="4" height="16" rx="2" fill="#120c22"/>
+          <rect x="205.5" y="411" width="4" height="16" rx="2" fill="#120c22"/>
+          <rect x="173" y="444" width="32" height="12" rx="3" fill="#120c22"/>
+          <rect x="78" y="474" width="222" height="20" rx="6" fill="#221a3a"/>
+        </svg>
+        <canvas id="attract" width="332" height="292"></canvas>
+        <div class="glare"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="games" id="games">
+    <div class="wrap">
+      <div class="ghead">
+        <div>
+          <h2>Pick a game</h2>
+          <p>Every game works with a mouse, a keyboard or a finger. Tap a card to play.</p>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Filter games by kind"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="stats" id="stats">
+    <div class="wrap">
+      <h2>Your time here</h2>
+      <p class="sub">Counted while a game is open in this browser. Nothing is sent anywhere.</p>
+      <div class="figs" id="figs"></div>
+      <div class="bars" id="bars"></div>
+      <div class="reset" id="reset"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p><b>Time Pass Arcade</b></p>
+      <p>Built with plain HTML, CSS and JavaScript. Scores live only in this browser.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= PLAY VIEW ================= -->
+<div id="play" hidden>
+  <header class="pbar">
+    <button class="ib" id="back" type="button" aria-label="All games">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span class="lbl">All games</span>
+    </button>
+    <div class="ptitle"><h1 id="pname">Game</h1><span id="pcat"></span></div>
+    <div class="pctl">
+      <button class="ib" id="restart" type="button" aria-label="Restart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>
+        <span class="lbl">Restart</span>
+      </button>
+      <button class="ib" id="pause" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        <span class="lbl">Pause</span>
+      </button>
+      <button class="ib" id="mute" type="button" aria-label="Sound">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+        <span class="lbl">Sound</span>
+      </button>
+    </div>
+  </header>
+  <main class="pmain">
+    <div class="hud" id="hud"></div>
+    <div class="housing">
+      <div class="screen" id="screen"></div>
+      <div class="ov" id="ov" hidden></div>
+    </div>
+    <div class="pad" id="pad"></div>
+    <section class="howto">
+      <h2>How to play</h2>
+      <ul id="howto"></ul>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

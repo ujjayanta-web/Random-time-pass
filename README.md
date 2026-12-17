@@ -14,6 +14,7 @@ og-image.png            picture shown when the link is shared (WhatsApp, LinkedI
 robots.txt, sitemap.xml help search engines find and index the site
 404.html                shown for broken links
 tools/make_molecules.py regenerates assets/molecules.js
+games/                  Time Pass Arcade, a separate gaming site (see below)
 ```
 
 ## What's on the page
@@ -54,6 +55,34 @@ text and one maroon accent. A dark theme follows the visitor's device and can be
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
+
+## Time Pass Arcade (`games/`)
+
+A separate gaming site that lives next to the academic page, at **https://ujjayanta-web.github.io/Random-time-pass/games/**
+once it is on `main`. It has eight small games, all original, in plain HTML, CSS and JavaScript (no build step, no libraries):
+
+| Game | Kind | Controls |
+|---|---|---|
+| Orbit | dodge rocks by hopping between two orbits | one button: tap, click or Space |
+| Brick Storm | brick breaker with capsules and endless walls | mouse, finger or arrow keys |
+| Comet | snake-style, edges wrap, black holes appear | arrows, swipe or on-screen pad |
+| Fusion | slide-and-merge: H + H → He, up to neon and beyond | arrows or swipe, 3 undos |
+| Memory Grid | 12 pairs against the clock | click or tap |
+| Four in a Row | against the computer, three strengths | click, tap, arrows or 1–7 |
+| Type Rush | type falling words before they land | keyboard (phone keyboard too) |
+| Reflex | reaction time, average of five rounds | tap, click or Space |
+
+```
+games/index.html     the hub page and the play screen
+games/arcade.css     all the styling (tomato, grape and sunshine colours)
+games/arcade.js      the shell: hub cards, stats, URL routing (#orbit, #fusion ...), sounds, saved scores
+games/g/*.js         one file per game
+```
+
+- Best scores, play counts and time played are saved in the visitor's browser (localStorage). Nothing is sent anywhere.
+- Each game has its own link, such as `games/#fusion`.
+- **Add a game:** copy one file in `games/g/`, change its `id`, text and `create(api)` function, and add a
+  `<script defer src="g/yourgame.js">` line in `games/index.html`. The card on the hub appears by itself.
 
 ## Search engines
 
