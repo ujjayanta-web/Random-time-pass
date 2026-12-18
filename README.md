@@ -59,7 +59,7 @@ python3 -m http.server 8000
 ## Time Pass Arcade (`games/`)
 
 A separate gaming site that lives next to the academic page, at **https://ujjayanta-web.github.io/Random-time-pass/games/**
-once it is on `main`. It has eight small games, all original, in plain HTML, CSS and JavaScript (no build step, no libraries):
+once it is on `main`. It has fourteen small games, all original, in plain HTML, CSS and JavaScript (no build step, no libraries):
 
 | Game | Kind | Controls |
 |---|---|---|
@@ -72,10 +72,23 @@ once it is on `main`. It has eight small games, all original, in plain HTML, CSS
 | Type Rush | type falling words before they land | keyboard (phone keyboard too) |
 | Reflex | reaction time, average of five rounds | tap, click or Space |
 
+**Pocket classics.** Six more games in the style of old keypad phones. They are drawn on a 120 × 80 green pixel
+screen with a phone keypad underneath (2 4 6 8 move, 5 selects). Arrow keys, Enter and the number keys work on a computer.
+
+| Game | Kind | Controls |
+|---|---|---|
+| Comet Classic | the Comet game on the pixel screen | 2 4 6 8, arrows or swipe |
+| Mancala | Kalah-rules sowing game against the phone, three strengths | 4 6 and 5, or tap a pit |
+| Star Patrol | side-scrolling shooter, a mothership every fifth wave | 2 4 6 8 to fly, 5 for a nova |
+| Freefall | roll a ball down between rising ledges, away from the spikes | 4 and 6, or tap left/right |
+| Hop Ball | bouncing-ball platformer with four hand-made levels | 4 6 to roll, 2 or 5 to jump |
+| Code Crack | find a secret four-digit code from right-spot and wrong-spot clues | number keys, * and # |
+
 ```
 games/index.html     the hub page and the play screen
 games/arcade.css     all the styling (tomato, grape and sunshine colours)
-games/arcade.js      the shell: hub cards, stats, URL routing (#orbit, #fusion ...), sounds, saved scores
+games/arcade.js      the shell: hub cards, stats, URL routing (#orbit, #fusion ...), sounds, saved scores, phone keypad
+games/retro.js       the little green LCD screen (pixels, 3 x 5 font, after-glow) used by the Pocket classics
 games/g/*.js         one file per game
 ```
 
@@ -83,6 +96,8 @@ games/g/*.js         one file per game
 - Each game has its own link, such as `games/#fusion`.
 - **Add a game:** copy one file in `games/g/`, change its `id`, text and `create(api)` function, and add a
   `<script defer src="g/yourgame.js">` line in `games/index.html`. The card on the hub appears by itself.
+  For an old-phone game, add `retro: true`, draw on `api.lcd()` and read keys with `api.onPad()` and `api.held()`.
+  Its card goes in the Pocket classics band, with a thumbnail drawn by its `thumb(lcd)` function.
 
 ## Search engines
 

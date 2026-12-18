@@ -4,19 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time Pass Arcade</title>
-<meta name="claude:search" content="A free browser game arcade with eight small games: an orbit-hopping dodger, a brick breaker, a snake-style comet game, a slide-and-merge puzzle with chemical elements, a memory card match, four in a row against the computer, a falling-words typing game and a reaction-time test. Tomato red, deep grape and sunshine yellow, with an illustrated arcade cabinet that plays a demo. Best scores and time played are kept in the browser.">
-<meta name="description" content="Eight small games that run in your browser: Orbit, Brick Storm, Comet, Fusion, Memory Grid, Four in a Row, Type Rush and Reflex. Nothing to install, no sign-up.">
+<meta name="claude:search" content="A free browser game arcade with fourteen small games: an orbit-hopping dodger, a brick breaker, a snake-style comet game, a slide-and-merge puzzle with chemical elements, a memory card match, four in a row against the computer, a falling-words typing game and a reaction-time test, plus a Pocket classics section of six games drawn on a green pixel phone screen with a 2/4/6/8 keypad: a classic comet game, mancala against the phone, a side-scrolling space shooter, a falling ball between rising ledges, a bouncing-ball platformer and a code-breaking puzzle. Tomato red, deep grape and sunshine yellow, with an illustrated arcade cabinet that plays a demo. Best scores and time played are kept in the browser.">
+<meta name="description" content="Fourteen small games that run in your browser, including six old-phone style Pocket classics with a green pixel screen and keypad. Nothing to install, no sign-up.">
 <link rel="canonical" href="https://ujjayanta-web.github.io/Random-time-pass/games/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Time Pass Arcade">
-<meta property="og:description" content="Eight small games that run in your browser. Nothing to install, no sign-up.">
+<meta property="og:description" content="Fourteen small games that run in your browser, six of them in old keypad-phone style. Nothing to install, no sign-up.">
 <meta property="og:url" content="https://ujjayanta-web.github.io/Random-time-pass/games/">
 <meta name="theme-color" content="#ff5b3a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='2' y='2' width='32' height='32' rx='9' fill='%23ff5b3a'/%3E%3Ccircle cx='11' cy='11' r='3.4' fill='%231d1530'/%3E%3Ccircle cx='18' cy='18' r='3.4' fill='%231d1530'/%3E%3Ccircle cx='25' cy='25' r='3.4' fill='%231d1530'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Silkscreen&family=Rubik:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="arcade.css">
+<script defer src="retro.js"></script>
 <script defer src="arcade.js"></script>
 <script defer src="g/orbit.js"></script>
 <script defer src="g/brick.js"></script>
@@ -26,6 +27,12 @@
 <script defer src="g/four.js"></script>
 <script defer src="g/type.js"></script>
 <script defer src="g/reflex.js"></script>
+<script defer src="g/comet-classic.js"></script>
+<script defer src="g/mancala.js"></script>
+<script defer src="g/starpatrol.js"></script>
+<script defer src="g/freefall.js"></script>
+<script defer src="g/hopball.js"></script>
+<script defer src="g/codecrack.js"></script>
 </head>
 <body>
 
@@ -39,7 +46,7 @@
         <svg viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="9" fill="#1d1530"/><circle cx="11" cy="11" r="3.4" fill="#ffd23f"/><circle cx="18" cy="18" r="3.4" fill="#ffd23f"/><circle cx="25" cy="25" r="3.4" fill="#ffd23f"/></svg>
         <span>Time Pass Arcade</span>
       </a>
-      <nav aria-label="Sections"><a href="#games">Games</a><a href="#stats">Stats</a></nav>
+      <nav aria-label="Sections"><a href="#games">Games</a><a href="#retro">Retro</a><a href="#stats">Stats</a></nav>
     </div>
   </header>
 
@@ -47,13 +54,13 @@
     <div class="wrap">
       <div class="hero-copy">
         <h1>Time Pass Arcade</h1>
-        <p class="lede">Eight small games that run right here in your browser, on a phone or a computer. Nothing to install, no sign-up, and your best scores stay on this device.</p>
+        <p class="lede">Fourteen small games that run right here in your browser, on a phone or a computer, six of them in the style of old keypad phones. Nothing to install, no sign-up, and your best scores stay on this device.</p>
         <div class="cta">
           <button class="btn btn-ink" id="rand" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/></svg>
             Play a random game
           </button>
-          <a class="btn btn-line" href="#games">Browse all eight</a>
+          <a class="btn btn-line" href="#games">Browse the games</a>
         </div>
         <p class="resume" id="resume" hidden></p>
       </div>
@@ -147,6 +154,44 @@
     </div>
   </section>
 
+  <section class="pocket" id="retro">
+    <div class="wrap">
+      <div class="phone" aria-hidden="true">
+        <svg viewBox="0 0 260 520">
+          <rect x="14" y="10" width="232" height="500" rx="64" fill="#1f2a3a"/>
+          <rect x="22" y="16" width="216" height="486" rx="58" fill="#3c4c64"/>
+          <rect x="30" y="16" width="10" height="470" rx="5" fill="#56698a"/>
+          <rect x="104" y="40" width="52" height="7" rx="3.5" fill="#1f2a3a"/>
+          <rect x="44" y="66" width="172" height="124" rx="16" fill="#1a1f17"/>
+          <rect x="50" y="72" width="160" height="112" rx="11" fill="#2a2e27"/>
+          <path d="M66 212 q64 -16 128 0 v26 q-64 -14 -128 0 z" fill="#2c384b"/>
+          <rect x="104" y="207" width="52" height="22" rx="11" fill="#c9d3e2"/>
+          <rect x="112" y="215" width="36" height="6" rx="3" fill="#8b99ae"/>
+          <g fill="#e9e1d2">
+            <rect x="58" y="254" width="42" height="34" rx="14"/><rect x="109" y="254" width="42" height="34" rx="14"/><rect x="160" y="254" width="42" height="34" rx="14"/>
+            <rect x="58" y="300" width="42" height="34" rx="14"/><rect x="109" y="300" width="42" height="34" rx="14"/><rect x="160" y="300" width="42" height="34" rx="14"/>
+            <rect x="58" y="346" width="42" height="34" rx="14"/><rect x="109" y="346" width="42" height="34" rx="14"/><rect x="160" y="346" width="42" height="34" rx="14"/>
+            <rect x="58" y="392" width="42" height="34" rx="14"/><rect x="109" y="392" width="42" height="34" rx="14"/><rect x="160" y="392" width="42" height="34" rx="14"/>
+          </g>
+          <g font-family="Silkscreen, monospace" font-size="15" fill="#2a2e27" text-anchor="middle">
+            <text x="79" y="276">1</text><text x="130" y="276">2</text><text x="181" y="276">3</text>
+            <text x="79" y="322">4</text><text x="130" y="322">5</text><text x="181" y="322">6</text>
+            <text x="79" y="368">7</text><text x="130" y="368">8</text><text x="181" y="368">9</text>
+            <text x="79" y="414">*</text><text x="130" y="414">0</text><text x="181" y="414">#</text>
+          </g>
+          <g fill="#ff5b3a"><path d="M130 258l4 5h-8z"/><path d="M130 342l4 -5h-8z"/><path d="M106 317l-5 -4v8z"/><path d="M154 317l5 -4v8z"/></g>
+          <rect x="108" y="470" width="44" height="6" rx="3" fill="#2c384b"/>
+        </svg>
+        <canvas id="pocket-demo" width="480" height="320"></canvas>
+      </div>
+      <div class="pk-copy">
+        <h2>Pocket classics</h2>
+        <p class="sub">Six games on a little green screen, played the way old keypad phones were: 2, 4, 6 and 8 to move, 5 to select. Your keyboard's arrows and Enter work too, and on a phone there are big keys under the screen.</p>
+        <div class="pk-grid" id="pk-grid"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="stats" id="stats">
     <div class="wrap">
       <h2>Your time here</h2>
@@ -191,8 +236,11 @@
   <main class="pmain">
     <div class="hud" id="hud"></div>
     <div class="housing">
-      <div class="screen" id="screen"></div>
-      <div class="ov" id="ov" hidden></div>
+      <div class="scr">
+        <div class="screen" id="screen"></div>
+        <div class="ov" id="ov" hidden></div>
+      </div>
+      <div class="keypad" id="keypad" hidden></div>
     </div>
     <div class="pad" id="pad"></div>
     <section class="howto">

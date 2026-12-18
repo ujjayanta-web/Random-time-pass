@@ -69,8 +69,16 @@ const Arcade = (() => {
 
   /* ---------- registry ---------- */
   function add(g) {
-    games.push(Object.assign({ label: 'Score', bestLabel: 'Best', fmt: num, lower: false, realtime: false, ar: 1, letters: false }, g));
+    games.push(Object.assign({ label: 'Score', bestLabel: 'Best', fmt: num, lower: false, realtime: false, ar: 1, letters: false, retro: false }, g));
   }
+
+  /* ---------- old-phone keypad: 2 4 6 8 are arrows, 5 is select ---------- */
+  const DIR = { 2: 'up', up: 'up', 8: 'down', down: 'down', 4: 'left', left: 'left', 6: 'right', right: 'right' };
+  const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', ' ': 'ok', Backspace: 'back', Delete: 'back',
+                   w: 'up', a: 'left', s: 'down', d: 'right', W: 'up', A: 'left', S: 'down', D: 'right', '*': '*', '#': '#' };
+  const keyName = e => (/^[0-9]$/.test(e.key) ? e.key : KEYMAP[e.key] || null);
+  const KEYPAD = [['1', ''], ['2', 'abc'], ['3', 'def'], ['4', 'ghi'], ['5', 'jkl'], ['6', 'mno'], ['7', 'pqrs'], ['8', 'tuv'], ['9', 'wxyz'], ['*', '+'], ['0', ''], ['#', '']];
+  const KEYHINT = { 2: [0, 'up'], 4: [-90, 'left'], 6: [90, 'right'], 8: [180, 'down'] };
 
   /* ---------- state ---------- */
   let el = {}, cur = null, filter = 'All', overlayOn = false, primary = null, hubY = 0, ticks = 0;
@@ -99,7 +107,8 @@ const Arcade = (() => {
   /* ---------- the toolkit every game gets ---------- */
   function makeApi(g) {
     const offs = [], timers = [];
-    let raf = 0, alive = true, paused = false, running = false;
+    let raf = 0, alive = true, paused = false, running = false, lcd = null, padFn = null;
+    const held = new Set();
 
     const api = {
       again: false,
@@ -134,11 +143,37 @@ const Arcade = (() => {
           if (!alive) return;
           const dt = Math.min(.05, Math.max(0, (t - last) / 1000));
           last = t;
-          if (!paused) fn(dt);
+          if (!paused) { fn(dt); if (lcd) lcd.render(dt); }
           raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
       },
+
+      // old-phone games: a 120 x 80 green LCD and the keypad
+      lcd(opts) {
+        const cv = document.createElement('canvas');
+        cv.className = 'lcd';
+        el.screen.append(cv);
+        lcd = new RetroLCD(cv, opts);
+        el.play.style.setProperty('--ar', lcd.w / lcd.h);
+        lcd.fit();
+        if ('ResizeObserver' in window) {
+          const ro = new ResizeObserver(() => { lcd.fit(); lcd.render(0); });
+          ro.observe(cv);
+          offs.push(() => ro.disconnect());
+        }
+        return lcd;
+      },
+      onPad(fn) { padFn = fn; },
+      held(name) {
+        for (const k of held) if (DIR[k] === name || (name === 'fire' && (k === '5' || k === 'ok'))) return true;
+        return false;
+      },
+      dir: k => DIR[k] || null,
+      isFire: k => k === '5' || k === 'ok',
+      press(k) { if (paused) return; held.add(k); if (padFn) padFn(k); },
+      release(k) { held.delete(k); },
+      releaseAll() { held.clear(); },
 
       begin() {
         running = true;
@@ -194,7 +229,7 @@ const Arcade = (() => {
         paused = v;
         el.pause.querySelector('.lbl').textContent = v ? 'Resume' : 'Pause';
         el.pause.setAttribute('aria-label', v ? 'Resume' : 'Pause');
-        if (v) showOverlay({ title: 'Paused', text: 'Press Space or Enter to carry on.', buttons: [{ label: 'Resume', fn: () => api.setPause(false) }, { label: 'Restart', fn: () => start(g, true) }] });
+        if (v) showOverlay({ title: 'Paused', text: g.retro ? 'Press 5, Space or Enter to carry on.' : 'Press Space or Enter to carry on.', buttons: [{ label: 'Resume', fn: () => api.setPause(false) }, { label: 'Restart', fn: () => start(g, true) }] });
         else hideOverlay();
       },
       autoPause() { if (running && g.realtime && !paused) api.setPause(true); },
@@ -228,6 +263,19 @@ const Arcade = (() => {
     const api = makeApi(g);
     api.again = !!again;
     cur = { g, api };
+    if (g.retro) {
+      api.on(window, 'keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        if (t && t.closest && t.closest('button, a, input, textarea, select')) return;
+        const k = keyName(e);
+        if (!k) return;
+        e.preventDefault();
+        if (!e.repeat) api.press(k);
+      });
+      api.on(window, 'keyup', e => { const k = keyName(e); if (k) api.release(k); });
+      api.on(window, 'blur', api.releaseAll);
+    }
     api.score(0);
     showBest();
     try { g.create(api); }
@@ -242,11 +290,14 @@ const Arcade = (() => {
     el.hub.hidden = true;
     el.play.hidden = false;
     attract.stop();
+    pocketDemo.stop();
     document.title = g.title + ' · Time Pass Arcade';
     el.name.textContent = g.title;
     el.cat.textContent = g.cat;
     el.how.innerHTML = g.howto.map(h => `<li>${h}</li>`).join('');
     el.play.style.setProperty('--gc', g.color);
+    el.play.classList.toggle('retro', g.retro);
+    el.keypad.hidden = !g.retro;
     el.pause.hidden = !g.realtime;
     data.last = g.id;
     save();
@@ -270,6 +321,7 @@ const Arcade = (() => {
     document.title = 'Time Pass Arcade';
     renderHub();
     attract.start();
+    pocketDemo.start();
     const t = id && document.getElementById(id);
     if (t && el.hub.contains(t)) t.scrollIntoView();
     else if (was) window.scrollTo(0, hubY);
@@ -278,7 +330,7 @@ const Arcade = (() => {
   /* ---------- hub ---------- */
   function renderHub() {
     el.chips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === filter)));
-    el.grid.innerHTML = games.filter(g => filter === 'All' || g.cat === filter).map(g => {
+    el.grid.innerHTML = games.filter(g => !g.retro && (filter === 'All' || g.cat === filter)).map(g => {
       const b = data.best[g.id];
       const best = b == null ? '<span class="best none">Not played yet</span>' : `<span class="best">${g.bestLabel} ${g.fmt(b)}</span>`;
       return `<a class="card" href="#${g.id}" style="--gc:${g.color}">
@@ -290,6 +342,21 @@ const Arcade = (() => {
           <div class="cfoot">${best}<span class="play-tag">Play</span></div>
         </div></a>`;
     }).join('');
+
+    const retro = games.filter(g => g.retro);
+    el.pk.innerHTML = retro.map(g => {
+      const b = data.best[g.id];
+      return `<a class="pk-card" href="#${g.id}" style="--gc:${g.color}">
+        <span class="pk-bezel"><canvas class="pk-thumb" data-id="${g.id}"></canvas></span>
+        <span class="pk-body"><h3>${g.title}</h3><span class="meta">${g.ctl}</span><span class="pk-blurb">${g.blurb}</span>
+        <span class="best${b == null ? ' none' : ''}">${b == null ? 'Not played yet' : g.bestLabel + ' ' + g.fmt(b)}</span></span></a>`;
+    }).join('');
+    el.pk.querySelectorAll('.pk-thumb').forEach(cv => {
+      const g = games.find(x => x.id === cv.dataset.id), l = new RetroLCD(cv, { s: 4, ghost: false });
+      l.fit();
+      try { if (g.thumb) g.thumb(l); } catch (err) { console.error(err); }
+      l.render(0);
+    });
 
     const rows = games.map(g => ({ g, n: +data.plays[g.id] || 0, s: +data.secs[g.id] || 0 }));
     const plays = rows.reduce((a, r) => a + r.n, 0);
@@ -447,15 +514,126 @@ const Arcade = (() => {
     };
   })();
 
+  /* ---------- the phone on the hub: a comet that plays itself on the LCD ---------- */
+  const pocketDemo = (() => {
+    const CW = 30, CH = 18, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lcd, raf = 0, running = false, visible = true, last = 0, acc = 0, body, dir, food, score, wait = 0;
+    const wrap = (v, n) => (v + n) % n;
+    const free = (x, y) => !body.some((b, i) => i < body.length - 1 && b.x === x && b.y === y);
+    const dist = (a, b) => { const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y); return Math.min(dx, CW - dx) + Math.min(dy, CH - dy); };
+    function place() { do food = { x: Math.floor(Math.random() * CW), y: Math.floor(Math.random() * CH) }; while (body.some(b => b.x === food.x && b.y === food.y)); }
+    function reset() { body = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }]; dir = DIRS[0]; score = 0; place(); }
+    function step() {
+      if (wait > 0) { wait--; if (!wait) reset(); return; }
+      const h = body[0];
+      let bestD = null, bestS = -1e9;
+      for (const d of DIRS) {
+        if (d[0] === -dir[0] && d[1] === -dir[1]) continue;
+        const n = { x: wrap(h.x + d[0], CW), y: wrap(h.y + d[1], CH) };
+        if (!free(n.x, n.y)) continue;
+        let room = 0;
+        for (const e of DIRS) if (free(wrap(n.x + e[0], CW), wrap(n.y + e[1], CH))) room++;
+        const sc = -dist(n, food) * 2 + room + (d === dir ? .5 : 0) + Math.random() * .3;
+        if (sc > bestS) { bestS = sc; bestD = d; }
+      }
+      if (!bestD) { wait = 14; return; }
+      dir = bestD;
+      const n = { x: wrap(h.x + dir[0], CW), y: wrap(h.y + dir[1], CH) };
+      body.unshift(n);
+      if (n.x === food.x && n.y === food.y) { score += 10; place(); if (body.length > 60) wait = 14; }
+      else body.pop();
+    }
+    function draw() {
+      lcd.clear();
+      lcd.text(String(score).padStart(4, '0'), 2, 1);
+      lcd.text('POCKET', 118, 1, { align: 'right' });
+      lcd.rect(0, 7, 120, 1);
+      if (wait && wait % 4 < 2) return;
+      body.forEach((b, i) => {
+        lcd.rect(b.x * 4, 8 + b.y * 4, 3, 3);
+        const nx = body[i + 1];
+        if (nx && Math.abs(nx.x - b.x) + Math.abs(nx.y - b.y) === 1) lcd.rect(Math.min(b.x, nx.x) * 4 + (nx.x !== b.x ? 3 : 0), 8 + Math.min(b.y, nx.y) * 4 + (nx.y !== b.y ? 3 : 0), nx.x !== b.x ? 1 : 3, nx.y !== b.y ? 1 : 3);
+      });
+      const f = food;
+      lcd.px(f.x * 4 + 1, 8 + f.y * 4); lcd.rect(f.x * 4, 9 + f.y * 4, 3, 1); lcd.px(f.x * 4 + 1, 10 + f.y * 4);
+    }
+    function frame(t) {
+      if (!running) return;
+      const dt = Math.min(.05, (t - last) / 1000);
+      last = t;
+      if (visible) {
+        acc += dt;
+        while (acc > .09) { acc -= .09; step(); }
+        draw();
+        lcd.render(dt);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    return {
+      init() {
+        const cv = $('#pocket-demo');
+        if (!cv || typeof RetroLCD === 'undefined') return;
+        lcd = new RetroLCD(cv, { s: 4 });
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; });
+          io.observe(cv);
+        }
+        reset();
+        for (let i = 0; i < 40; i++) step();
+        draw();
+        lcd.render(1);
+      },
+      start() {
+        if (!lcd) return;
+        lcd.fit();
+        if (still) { draw(); lcd.render(1); }
+        if (running || still) return;
+        running = true;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      },
+      stop() { running = false; cancelAnimationFrame(raf); },
+    };
+  })();
+
   /* ---------- boot ---------- */
   function boot() {
     el = {
       hub: $('#hub'), play: $('#play'), grid: $('#grid'), chips: $('#chips'), figs: $('#figs'), bars: $('#bars'), reset: $('#reset'),
       resume: $('#resume'), hud: $('#hud'), screen: $('#screen'), pad: $('#pad'), ov: $('#ov'), how: $('#howto'),
-      name: $('#pname'), cat: $('#pcat'), mute: $('#mute'), pause: $('#pause'),
+      name: $('#pname'), cat: $('#pcat'), mute: $('#mute'), pause: $('#pause'), keypad: $('#keypad'), pk: $('#pk-grid'),
     };
 
-    const cats = ['All', ...new Set(games.map(g => g.cat))];
+    // the phone keypad under the LCD
+    el.keypad.innerHTML = KEYPAD.map(([k, l]) => {
+      const h = KEYHINT[k];
+      const icon = h ? `<svg class="kh" viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(${h[0]}deg)"><path d="M5 1.5l4 6H1z" fill="currentColor"/></svg>` : k === '5' ? '<svg class="kh" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3" fill="currentColor"/></svg>' : '';
+      return `<button type="button" tabindex="-1" data-k="${k}" aria-label="Key ${k}${h ? ', ' + h[1] : k === '5' ? ', select' : ''}"><b>${k}</b><small>${l}</small>${icon}</button>`;
+    }).join('');
+    const touching = new Map();
+    const up = e => {
+      const b = touching.get(e.pointerId);
+      if (!b) return;
+      touching.delete(e.pointerId);
+      b.classList.remove('down');
+      if (cur) cur.api.release(b.dataset.k);
+    };
+    el.keypad.addEventListener('pointerdown', e => {
+      const b = e.target.closest('[data-k]');
+      if (!b || !cur) return;
+      e.preventDefault();
+      const k = b.dataset.k;
+      b.classList.add('down');
+      touching.set(e.pointerId, b);
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
+      if (overlayOn) { if ((k === '5' || k === '#') && primary) primary(); return; }
+      cur.api.press(k);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.keypad.addEventListener(t, up));
+    el.keypad.addEventListener('contextmenu', e => e.preventDefault());
+
+    const cats = ['All', ...new Set(games.filter(g => !g.retro).map(g => g.cat))];
     el.chips.innerHTML = cats.map(c => `<button class="chip" type="button" data-c="${c}" aria-pressed="${c === filter}">${c}</button>`).join('');
     el.chips.addEventListener('click', e => {
       const b = e.target.closest('.chip');
@@ -503,6 +681,7 @@ const Arcade = (() => {
     setInterval(tick, 1000);
 
     attract.init();
+    pocketDemo.init();
     route();
   }
 

@@ -150,7 +150,8 @@ Arcade.add({
       <button class="u" type="button" data-d="up" aria-label="Up">${arrow(0)}</button>
       <button class="l" type="button" data-d="left" aria-label="Left">${arrow(-90)}</button>
       <button class="r" type="button" data-d="right" aria-label="Right">${arrow(90)}</button>
-      <button class="d" type="button" data-d="down" aria-label="Down">${arrow(180)}</button></div>`;
+      <button class="d" type="button" data-d="down" aria-label="Down">${arrow(180)}</button></div>
+      <p class="pk-note">Miss old phones? <a class="pk-link" href="#comet-classic">Play in old-phone mode</a></p>`;
     api.on(api.pad, 'pointerdown', e => {
       const b = e.target.closest('[data-d]');
       if (!b) return;
