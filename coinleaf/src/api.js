@@ -1,5 +1,5 @@
 /* What the pages can ask for. This file knows nothing about HTTP or cookies:
-   src/web.js deals with those, and the browser preview calls it directly. */
+   src/web.js deals with those, and the browser demo calls it directly. */
 
 import { Refusal } from './exchange.js';
 

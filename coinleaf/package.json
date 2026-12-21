@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
     "test": "node --disable-warning=ExperimentalWarning --test",
-    "preview": "node preview/build.js"
+    "demo": "node demo/build.js"
   },
   "devDependencies": {
     "sql.js": "1.17.0"

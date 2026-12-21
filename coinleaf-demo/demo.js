@@ -1,8 +1,8 @@
 /* Runs the whole site inside one browser tab, with no server.
 
-   It uses the same engine and rules as the real thing, on an in-memory
-   database, with two sample people to switch between. Nobody signs up and no
-   passwords are asked for. Everything resets when the page is reloaded. */
+   It uses the same engine and rules as the full site, on a database kept in
+   memory, with two sample people to switch between. Nobody signs up, nothing
+   leaves the browser, and it all starts again when the page is reloaded. */
 
 import { createApi } from './src/api.js';
 import { createExchange } from './src/exchange.js';
@@ -15,13 +15,6 @@ const PEOPLE = [
 ];
 const HOUR = 3_600_000;
 const $ = (id) => document.getElementById(id);
-
-/* When a newer preview is published, the page reloads by itself for anyone who
-   has it open. What they had done and typed is handed over here. */
-const hot = globalThis.claude?.hot;
-const kept = await new Promise((begin) => { if (hot?.ready) hot.ready(begin); else begin(hot?.data); }) ?? {};
-const toText = (bytes) => { let text = ''; for (const byte of bytes) text += String.fromCharCode(byte); return btoa(text); };
-const toBytes = (text) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
 
 /** Gives sql.js the small part of node:sqlite's shape that the engine uses. */
 function likeNode(sqlite) {
@@ -39,27 +32,13 @@ function likeNode(sqlite) {
   };
 }
 
-const { Database } = await globalThis.initSqlJs({ locateFile: (file) => file });
-let hoursAgo = 0;
+let hoursAgo = 150;
 const now = () => Date.now() - hoursAgo * HOUR;
-let books, exchange;
-
-function open(saved) {
-  books = new Database(saved);
-  exchange = createExchange(likeNode(books), { now });
-  if (!exchange.audit().ok) throw new Error('the books do not balance');
-}
-
-try {
-  if (kept.books) open(toBytes(kept.books));
-} catch {
-  exchange = null; // from a version too different to carry on from
-}
+const { Database } = await globalThis.initSqlJs({ locateFile: (file) => file });
+const exchange = createExchange(likeNode(new Database()), { now });
 
 /* A few days of history, made by the engine itself so the books balance. */
-if (!exchange) {
-  open();
-  hoursAgo = 150;
+{
   const [asha, dev] = PEOPLE.map((person) => exchange.openAccount({ ...person, password: '' }));
   let n = 0;
   const requestId = () => `history-${++n}`;
@@ -81,18 +60,18 @@ if (!exchange) {
 
 const handle = createApi({
   exchange,
-  currentPrice: createPriceFeed({ exchange, now, services: [] }),
+  currentPrice: createPriceFeed({ exchange, now, services: [] }), // always the practice price
   passwords: null, // nobody signs up or logs in here
   now,
 });
 let userId = null; // whoever is chosen at the top
 
 async function ask(method, route, body = {}) {
-  const url = new URL(route, 'http://preview/');
+  const url = new URL(route, 'http://demo/');
   const answer = await handle({
     route: `${method} ${url.pathname.slice(1)}`,
     query: Object.fromEntries(url.searchParams),
-    body, userId, ip: 'preview',
+    body, userId, ip: 'demo',
   });
   if (answer.status !== 200) throw Object.assign(new Error(answer.body.message), { code: answer.body.code });
   return structuredClone(answer.body);
@@ -103,50 +82,42 @@ const chosen = () => document.querySelector('.people [aria-pressed="true"]');
 
 async function become(person) {
   if (chosen()?.value === person.username) return;
+  const other = PEOPLE.find((one) => one !== person);
   site.leave();
   userId = exchange.findUser(person.username).id;
   const next = await ask('GET', 'account');
   for (const button of document.querySelectorAll('.people button')) button.setAttribute('aria-pressed', String(button.value === person.username));
-  const other = PEOPLE.find((one) => one !== person);
-  $('receive-help').textContent = `On the live site this code opens a page that pays you. Here, switch to ${other.short} at the top and send some bitcoin to @${person.username}.`;
+  $('receive-help').textContent = `Scan this code with a phone to see the page that pays you. The demo keeps everything inside one browser, so to see a payment arrive, switch to ${other.short} at the top and send some from there.`;
   site.enter(next);
+  if (!$('send-to').value) { // there is only one person to pay
+    $('send-to').value = other.username;
+    $('send-to').dispatchEvent(new Event('input'));
+  }
 }
 
-globalThis.coinleafPreview = {
+/* A payment code opens the demo as the other person, ready to pay. */
+const first = PEOPLE.find(({ username }) => location.hash !== `#pay-${username}`);
+
+globalThis.coinleafDemo = {
   ask,
-  invitation: `Try it as ${PEOPLE[0].short}`,
-  begin: () => become(PEOPLE[0]),
+  invitation: `Try it as ${first.short}`,
+  begin: () => become(first),
   start(hooks) {
     site = hooks;
-    document.querySelector('.notice').textContent = 'Preview with two sample people. The bitcoin and rupees are play money, and it starts again when you reload.';
-    $('copy').hidden = true;
     const people = document.createElement('div');
     people.className = 'people';
     people.setAttribute('role', 'group');
-    people.setAttribute('aria-label', 'Use the site as');
+    people.setAttribute('aria-label', 'Use the demo as');
     for (const person of PEOPLE) {
       const button = Object.assign(document.createElement('button'), { type: 'button', textContent: person.short, value: person.username });
       button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => become(person));
       people.append(button);
     }
-    document.querySelector('.top').append(people);
+    const as = Object.assign(document.createElement('div'), { className: 'as' });
+    const label = Object.assign(document.createElement('span'), { textContent: 'Use it as', ariaHidden: 'true' });
+    as.append(label, people);
+    document.querySelector('.top').append(as);
   },
 };
-
-const typed = new Set(); // boxes that were typed in, the latest last
-document.addEventListener('input', ({ target }) => { typed.delete(target.id); typed.add(target.id); });
-hot?.snapshot(() => ({
-  books: toText(books.export()),
-  person: chosen()?.value,
-  buying: $('flip').classList.contains('back'),
-  typed: [...typed].map((id) => [id, $(id).value]),
-}));
-
 await import('./public/app.js');
-if (kept.person) await become(PEOPLE.find(({ username }) => username === kept.person));
-if (kept.buying) $('flip').click();
-for (const [id, value] of kept.typed ?? []) {
-  $(id).value = value;
-  $(id).dispatchEvent(new Event('input', { bubbles: true }));
-}

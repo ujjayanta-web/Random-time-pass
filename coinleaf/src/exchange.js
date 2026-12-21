@@ -93,7 +93,7 @@ function tidyNote(value) {
 
 /**
  * db needs exec(sql) and prepare(sql) returning { get, all, run }, which is what
- * node:sqlite provides. The preview in the browser passes a small stand-in.
+ * node:sqlite provides. The demo in the browser passes a small stand-in.
  */
 export function createExchange(db, { now = Date.now, random = Math.random } = {}) {
   db.exec(SCHEMA);

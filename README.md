@@ -15,6 +15,8 @@ robots.txt, sitemap.xml help search engines find and index the site
 404.html                shown for broken links
 tools/make_molecules.py regenerates assets/molecules.js
 games/                  Time Pass Arcade, a separate gaming site (see below)
+coinleaf/               Coinleaf, a play-money bitcoin exchange (it has its own README)
+coinleaf-demo/          the Coinleaf demo, built from coinleaf/ (don't edit it here)
 ```
 
 ## What's on the page

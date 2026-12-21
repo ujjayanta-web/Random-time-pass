@@ -5,7 +5,8 @@ import { FEE_BPS, btc, parseBtc, parseRupees, quote, rupees, rupeesInWords, wort
 import { encode } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
-const preview = globalThis.coinleafPreview; // only in the preview, which runs without a server
+const demo = globalThis.coinleafDemo; // only in the demo, which runs without a server
+const SITE = demo ? 'Coinleaf demo' : 'Coinleaf';
 const PANELS = {
   receive: { title: 'Receive bitcoin', form: 'receive-form', print: ['btc', 'btc'] },
   send: { title: 'Send bitcoin', form: 'send-form', print: ['btc', 'btc'] },
@@ -42,7 +43,7 @@ async function askServer(method, route, body) {
   if (!response.ok) throw new Problem(answer.message, answer.code);
   return answer;
 }
-const ask = preview?.ask ?? askServer;
+const ask = demo?.ask ?? askServer;
 
 /* If the connection drops we can't know whether the money moved. Trying the same
    thing again reuses the same id, so the server will not move it a second time. */
@@ -115,7 +116,7 @@ function route() {
     if (paying) show('member', 'send');
     else if (PANELS[name]) show('member', name);
     else show('member', account.sats || account.paise ? 'convert' : 'receive');
-  } else if (preview) show('front', 'convert');
+  } else if (demo) show('front', 'convert');
   else if (name === 'sign-up' || name === 'log-in') show('join', name);
   else if (paying || (PANELS[name] && name !== 'convert')) show('join', 'log-in');
   else show('front', 'convert');
@@ -136,7 +137,7 @@ function show(view, next) {
   }
   if (view === 'join') showJoin();
   if (view === 'front') lines.clear();
-  document.title = view === 'front' ? 'Coinleaf' : `${title()} · Coinleaf`;
+  document.title = view === 'front' ? SITE : `${title()} · ${SITE}`;
   showConvert();
   showLines();
   reprint();
@@ -197,7 +198,7 @@ function showConvert() {
   if (account) $('convert-all').textContent = selling ? `Use all ${btc(account.sats)} BTC` : `Use all ₹${rupees(account.paise)}`;
 
   const [bitcoin, money] = now ? [`${btc(now.sats)} BTC`, `₹${rupees(now.paise)}`] : [];
-  $('convert-go').textContent = !account ? (preview?.invitation ?? 'Open an account') : !now ? 'Convert' : selling ? `Convert ${bitcoin} to ${money}` : `Convert ${money} to ${bitcoin}`;
+  $('convert-go').textContent = !account ? (demo?.invitation ?? 'Open an account') : !now ? 'Convert' : selling ? `Convert ${bitcoin} to ${money}` : `Convert ${money} to ${bitcoin}`;
   if (!account) showLines();
   if (panel === 'convert') turnTo(now?.sats ?? 0);
 }
@@ -228,7 +229,7 @@ $('convert-all').addEventListener('click', () => {
 
 $('convert-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!account) return preview ? preview.begin() : void (location.hash = 'sign-up');
+  if (!account) return demo ? demo.begin() : void (location.hash = 'sign-up');
   const now = sum();
   if (!now) return complain(event.target, price ? 'Enter how much to convert.' : 'The price is not available right now. Try again in a moment.');
   const { sats, paise, ...what } = now;
@@ -299,7 +300,7 @@ $('send-form').addEventListener('submit', async (event) => {
 /* ---------------- receive ---------------- */
 
 function showReceive() {
-  const link = new URL('#pay-' + account.username, preview ? 'https://your-site.example/' : location.href).href;
+  const link = new URL('#pay-' + account.username, location.href).href;
   if ($('code').dataset.link !== link) {
     $('code').dataset.link = link;
     const { data, size } = encode(link, { ecc: 'M', border: 3 });
@@ -441,8 +442,8 @@ function sampleRows() {
   const sold = quote({ side: 'sell', unit: 'BTC', amount, price: paise });
   return [
     { left: ['+' + fullBtc(amount)], entry: ['Received from a friend', 'Anyone here can pay you by username.'] },
-    { left: ['−' + fullBtc(amount)], entry: [`Converted at ₹${rupees(paise, { whole: true })}`, `At the current price, less a fee of ₹${rupees(sold.fee)}.`], right: ['+' + rupees(sold.paise)] },
-    { entry: ['Cashed out to your bank', 'The rupees leave Coinleaf for your bank account.'], right: ['−' + rupees(sold.paise)] },
+    { left: ['−' + fullBtc(amount)], entry: [`Converted at ₹${rupees(paise, { whole: true })}`, `At the price above, less a fee of ₹${rupees(sold.fee)}.`], right: ['+' + rupees(sold.paise)] },
+    { entry: ['Cashed out to your bank', 'The rupees go to your pretend bank account.'], right: ['−' + rupees(sold.paise)] },
   ];
 }
 
@@ -586,7 +587,6 @@ document.fonts.load(LETTERING, 'B₹').catch(() => { /* drawn with another font 
   resized.observe($('print'));
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
-new MutationObserver(redraw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 
 /* ---------------- start ---------------- */
 
@@ -596,12 +596,13 @@ $('today').dateTime = `${today.getFullYear()}-${String(today.getMonth() + 1).pad
 $('today').replaceChildren(...$('today').dateTime.split('-').reverse().join('').split('').map((digit) => Object.assign(document.createElement('span'), { textContent: digit })));
 
 addEventListener('hashchange', route);
-preview?.start({ enter, leave });
+demo?.start({ enter, leave });
 try {
   account = await ask('GET', 'account');
   showAccount(account);
 } catch { /* nobody is logged in */ }
 route();
+$('convert-go').disabled = false; // until now a press would only have reloaded the page
 await refreshPrice();
 
 const everyFew = (seconds, work) => setInterval(() => { if (!document.hidden) work(); }, seconds * 1_000);

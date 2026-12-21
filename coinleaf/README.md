@@ -4,6 +4,8 @@ People open an account, send bitcoin to each other by username or QR code, conve
 out. The site works from end to end, but **all the money on it is play money**. No real coins or bank accounts are
 connected, and nobody should ever send real bitcoin to anyone on it.
 
+**Demo:** https://ujjayanta-web.github.io/Random-time-pass/coinleaf-demo/ (see [The demo](#the-demo))
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 22.13 or newer. There is nothing else to install.
@@ -20,8 +22,8 @@ any file, stop the site and start it again. `npm test` runs the automatic checks
 
 ## Put it online
 
-GitHub Pages can't run it, because Pages only hands out files and this site needs a server that remembers balances. Use a
-host that runs Node and keeps a disk between restarts, and set:
+GitHub Pages can show the demo but can't run the full site, because Pages only hands out files and this site needs a
+server that remembers balances. Use a host that runs Node and keeps a disk between restarts, and set:
 
 | Setting | Value |
 |---|---|
@@ -32,7 +34,25 @@ host that runs Node and keeps a disk between restarts, and set:
 
 Run one copy only, over https, and back up the `DATA_DIR` folder.
 
+## The demo
+
+The demo is this same site running inside one browser tab, with two sample people to switch between. There is no sign-up
+and no server: nothing people do in it is kept or sent anywhere, and it starts again when the page is reloaded. The
+homepage doesn't link to it, and it asks search engines not to list it.
+
+It is built into the `coinleaf-demo` folder, next to this one. After changing the site, build it again:
+
+```
+npm install      # only needed the first time
+npm run demo
+```
+
+To put a new version online, commit the `coinleaf-demo` folder to `main`. To take the demo offline, delete the folder
+from `main`.
+
 ## What is real and what is pretend
+
+This is about the full site. In the demo, everything is pretend.
 
 | Real | Pretend |
 |---|---|
@@ -72,12 +92,10 @@ public/              the pages: index.html, style.css, app.js
 public/money.js      amounts, the fee and the smallest amounts, shared by the pages and the server
 public/engraving.js  the engraved background
 test/                automatic checks
-preview/             builds a version that runs in one browser tab with two sample people and no server
+demo/                builds the demo; share.jpg is the picture shown when its link is shared
 ```
-
-To build the preview, run `npm install` once, then `npm run preview`. The result, in `preview/site/`, is plain files.
 
 ## Credits
 
 Fonts: Anek Latin and Sometype Mono (SIL Open Font License, see `public/fonts/LICENSE.txt`). QR codes: uqr (MIT, see
-`public/qr.js`). The preview uses sql.js (MIT).
+`public/qr.js`). The demo uses sql.js (MIT).
