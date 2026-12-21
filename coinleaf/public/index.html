@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Coinleaf</title>
+<meta name="description" content="A practice site for sending bitcoin between people, converting it to rupees and cashing out. Everything on it is play money." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="style.css" />
+<script type="module" src="app.js"></script>
+</head>
+<!-- Bitcoin is always on the left half of the page, rupees always on the right.
+     data-for lists the views an element belongs to: front, join (sign up and log in) or member. -->
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<header>
+  <p class="notice">Practice site. The bitcoin and rupees here are play money. Never send real bitcoin to anyone on it.</p>
+  <div class="top wide">
+    <a class="brand" href="#">Coinleaf</a>
+    <nav data-for="front join" aria-label="Account">
+      <a href="#log-in">Log in</a>
+      <a class="outlined" href="#sign-up">Open an account</a>
+    </nav>
+    <nav data-for="member" aria-label="Account" hidden>
+      <span id="who"></span>
+      <button type="button" class="outlined" id="log-out">Log out</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="halves wide" data-for="front">
+    <h1><span class="left">Turn bitcoin</span> <span class="right">into rupees</span></h1>
+    <p class="left"><span>Receive bitcoin, and send it to anyone here by username.</span></p>
+    <p class="right"><span>Convert at the current price, then cash out to your bank.</span></p>
+  </div>
+
+  <div class="halves wide" data-for="join" hidden>
+    <h1><span class="left" id="join-left">Open an</span> <span class="right" id="join-right">account</span></h1>
+  </div>
+
+  <h1 class="hidden" data-for="member" hidden>Your account</h1>
+  <section class="halves wide balances" data-for="member" aria-label="Your balances" hidden>
+    <div class="left">
+      <h2>Bitcoin</h2>
+      <p class="balance"><span id="have-btc">0</span> <abbr title="bitcoin">BTC</abbr></p>
+      <p id="have-worth"></p>
+    </div>
+    <div class="right">
+      <h2>Rupees</h2>
+      <p class="balance">₹<span id="have-inr">0.00</span></p>
+      <p id="have-ready"></p>
+    </div>
+  </section>
+
+  <nav class="tabs" data-for="member" aria-label="What to do" hidden>
+    <a href="#receive">Receive</a>
+    <a href="#send">Send</a>
+    <a href="#convert">Convert</a>
+    <a href="#cash-out">Cash out</a>
+  </nav>
+
+  <section class="leaf" aria-labelledby="leaf-title">
+    <div id="print" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+    <header>
+      <div>
+        <h2 id="leaf-title" tabindex="-1">Convert</h2>
+        <p id="price-line">Getting the price</p>
+      </div>
+      <time id="today"></time>
+    </header>
+
+    <form id="convert-form" class="pair" novalidate>
+      <div class="field btc">
+        <label for="convert-btc" id="btc-role">You give</label>
+        <div class="box"><input id="convert-btc" value="0.01" inputmode="decimal" autocomplete="off" spellcheck="false" /><span>BTC</span></div>
+        <p class="hint"><button type="button" class="link" id="convert-all" hidden>Use all</button></p>
+      </div>
+      <button type="button" class="flip" id="flip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+      </button>
+      <div class="field inr">
+        <label for="convert-inr" id="inr-role">You get</label>
+        <div class="box"><span>₹</span><input id="convert-inr" inputmode="decimal" autocomplete="off" spellcheck="false" /></div>
+        <p class="hint" id="convert-fee"></p>
+      </div>
+      <p class="words"><span>In words</span> <span id="convert-words"></span></p>
+      <p class="problem" role="alert"></p>
+      <button class="do" id="convert-go">Convert</button>
+    </form>
+
+    <form id="send-form" class="pair" novalidate hidden>
+      <div class="field btc">
+        <label for="send-btc">Amount</label>
+        <div class="box"><input id="send-btc" inputmode="decimal" autocomplete="off" spellcheck="false" /><span>BTC</span></div>
+        <p class="hint"><button type="button" class="link" id="send-all">Use all</button></p>
+      </div>
+      <div class="field">
+        <label for="send-to">Pay</label>
+        <div class="box"><span>@</span><input id="send-to" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="username" /></div>
+        <p class="hint" id="send-name" aria-live="polite"></p>
+      </div>
+      <p class="words"><span>Worth about</span> <span id="send-words"></span></p>
+      <div class="field note">
+        <label for="send-note">Note, if you like</label>
+        <div class="box"><input id="send-note" maxlength="60" autocomplete="off" /></div>
+      </div>
+      <button class="do" id="send-go">Send</button>
+      <p class="problem" role="alert"></p>
+    </form>
+
+    <div id="receive-form" class="pair" hidden>
+      <div id="code"></div>
+      <div>
+        <p class="handle" id="handle"></p>
+        <p id="receive-help">Give people your username, or let them scan this code to open a page that pays you.</p>
+        <p><button type="button" class="link" id="copy">Copy payment link</button></p>
+        <form id="topup-form" novalidate>
+          <button class="do">Add 0.05 practice bitcoin</button>
+          <p class="hint" id="topup-left"></p>
+          <p class="problem" role="alert"></p>
+        </form>
+      </div>
+    </div>
+
+    <form id="cash-form" class="pair" novalidate hidden>
+      <div class="field">
+        <h3>To</h3>
+        <p class="bank">Practice Bank<br />Account ending <span id="bank"></span></p>
+        <p class="hint">A pretend account made for you. This site never asks for real bank details.</p>
+      </div>
+      <div class="field inr">
+        <label for="cash-inr">Amount</label>
+        <div class="box"><span>₹</span><input id="cash-inr" inputmode="decimal" autocomplete="off" spellcheck="false" /></div>
+        <p class="hint"><button type="button" class="link" id="cash-all">Use all</button></p>
+      </div>
+      <p class="words"><span>In words</span> <span id="cash-words"></span></p>
+      <p class="problem" role="alert"></p>
+      <button class="do" id="cash-go">Cash out</button>
+    </form>
+
+    <form id="join-form" class="pair" novalidate hidden>
+      <div class="field" id="name-field">
+        <label for="join-name">Your name</label>
+        <div class="box"><input id="join-name" autocomplete="name" /></div>
+        <p class="hint">Shown to people who pay you.</p>
+      </div>
+      <div class="field">
+        <label for="join-username">Username</label>
+        <div class="box"><span>@</span><input id="join-username" autocapitalize="none" autocomplete="username" spellcheck="false" /></div>
+        <p class="hint" id="username-hint">Letters and numbers. People use it to pay you.</p>
+      </div>
+      <div class="field">
+        <label for="join-password">Password</label>
+        <div class="box"><input id="join-password" type="password" autocomplete="new-password" /></div>
+        <p class="hint" id="password-hint">At least 8 characters, and not one you use elsewhere.</p>
+      </div>
+      <div class="finish">
+        <button class="do" id="join-go">Open an account</button>
+        <p><a href="#log-in" id="join-swap">I already have an account</a></p>
+      </div>
+      <p class="problem" role="alert"></p>
+    </form>
+
+    <p class="small-print">Practice leaf. Not a cheque or a bank document.</p>
+  </section>
+
+  <section class="book" aria-labelledby="book-title">
+    <h2 id="book-title">Passbook</h2>
+    <p id="book-intro" data-for="front">Every step is printed as it happens. With the amount above, yours would read:</p>
+    <table>
+      <thead><tr><th scope="col">Bitcoin</th><th scope="col">Entry</th><th scope="col">Rupees</th></tr></thead>
+      <tbody id="lines"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>Nothing printed yet. Add practice bitcoin above to make your first entry.</p>
+    <button type="button" class="link" id="older" hidden>Show older entries</button>
+  </section>
+
+  <div class="halves wide facts" data-for="front">
+    <section class="left">
+      <h2>What it costs</h2>
+      <dl>
+        <div><dt>Receive or send bitcoin</dt><dd>Free</dd></div>
+        <div><dt>Convert, either way</dt><dd>0.5%</dd></div>
+        <div><dt>Cash out</dt><dd>Free</dd></div>
+      </dl>
+    </section>
+    <section class="right">
+      <h2>What is pretend</h2>
+      <p>The bitcoin, the rupees and the bank. No real coins or accounts are connected, so there is nothing to lose while you try it.</p>
+      <p>Everything else is the real thing: your login, payments between people here, the sums and the passbook.</p>
+    </section>
+  </div>
+</main>
+
+<p id="said" class="hidden" role="status"></p>
+<noscript><p class="notice">Coinleaf needs JavaScript. Turn it on in your browser and reload.</p></noscript>
+</body>
+</html>

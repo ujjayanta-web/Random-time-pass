@@ -1,0 +1,18 @@
+{
+  "name": "coinleaf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A practice bitcoin exchange: send bitcoin, convert it to rupees and cash out, with play money.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "preview": "node preview/build.js"
+  },
+  "devDependencies": {
+    "sql.js": "1.17.0"
+  }
+}

@@ -1,0 +1,5 @@
+/* The switch between sample people takes the place of logging in and out. */
+.top nav { display: none !important; }
+.people { display: flex; color: var(--on-inr); border: 2px solid currentColor; border-radius: 4px; }
+.people button { min-width: 72px; min-height: 42px; padding: 0 14px; border: 0; background: none; font-weight: 600; }
+.people button[aria-pressed="true"] { background: var(--on-inr); color: var(--inr); }
