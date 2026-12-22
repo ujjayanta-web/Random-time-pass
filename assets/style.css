@@ -178,6 +178,8 @@ html.theming, html.theming * { transition: background-color .35s ease, color .35
 .contact-list dd { overflow-wrap: anywhere; }
 .foot { background: var(--bg-2); border-top: 1px solid var(--rule); color: var(--muted); font-size: 15.5px; }
 .foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-top: 18px; padding-bottom: 18px; }
+.views { font-variant-numeric: tabular-nums; }
+.views[hidden] { display: none; }
 
 /* ---------------- gentle reveal on scroll ---------------- */
 .js .reveal { opacity: 0; transform: translateY(12px); transition: opacity .9s var(--ease), transform .9s var(--ease); }

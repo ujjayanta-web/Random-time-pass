@@ -55,6 +55,16 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
+## View counter
+
+The number of views at the bottom of the page is kept by [Abacus](https://github.com/JasonLovesDoggo/abacus), a free
+counting service, because GitHub Pages can only serve files. The code is in `assets/main.js` under "view counter".
+
+- It started at 397. Each visitor counts once per browser session, so reloading the page doesn't add a view.
+- Search-engine robots, and copies of the page opened anywhere other than the live site, only read the number.
+- If the service is down, the counter is simply hidden.
+- Abacus deletes a counter after about six months with no visits. The code handles this by carrying on from 397.
+
 ## Search engines
 
 - **Google:** the site is verified in Google Search Console (the `google-site-verification` tag in `index.html`, so don't

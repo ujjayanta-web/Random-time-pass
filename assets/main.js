@@ -80,6 +80,39 @@
   setCourses();
   phoneQuery.addEventListener('change', setCourses);
 
+  /* ---------------- view counter ----------------
+     GitHub Pages only serves files, so the number is kept by Abacus (abacus.jsn.cam),
+     a free counting service. Each visitor is counted once per browser session, so
+     reloading the page doesn't add views. Search-engine robots, and copies of the page
+     opened anywhere but the live site, only read the number. If the service can't be
+     reached, the counter stays hidden. */
+  var views = document.getElementById('views');
+  if (views && window.fetch) {
+    var START = 396;   // the counter was set up at 396, so the first visit shows 397
+    var COUNTER = 'https://abacus.jsn.cam/ACTION/ujjayanta-web.github.io/random-time-pass';
+    var onLiveSite = location.hostname === 'ujjayanta-web.github.io';
+    var robot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent);
+    var counted = false;
+    try { counted = sessionStorage.getItem('counted') === '1'; } catch (e) {}
+    var action = onLiveSite && !robot && !counted ? 'hit' : 'get';
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : 0;
+    fetch(COUNTER.replace('ACTION', action), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        var n = d && d.value;
+        if (typeof n !== 'number' || n < 1) return;
+        if (action === 'hit') { try { sessionStorage.setItem('counted', '1'); } catch (e) {} }
+        // the service drops a counter after about six months with no visits; if that
+        // ever happens it starts again from 1, so carry on from the starting number
+        if (n < START) n += START;
+        document.getElementById('view-count').textContent = n.toLocaleString('en');
+        views.hidden = false;
+      })
+      .catch(function () {})
+      .then(function () { clearTimeout(timer); });
+  }
+
   /* ---------------- 3D molecule models ---------------- */
   if (window.MOLECULES) {
     document.querySelectorAll('canvas[data-mol]').forEach(function (cv) {
