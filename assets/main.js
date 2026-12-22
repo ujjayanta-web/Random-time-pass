@@ -82,35 +82,57 @@
 
   /* ---------------- view counter ----------------
      GitHub Pages only serves files, so the number is kept by Abacus (abacus.jsn.cam),
-     a free counting service. Each visitor is counted once per browser session, so
-     reloading the page doesn't add views. Search-engine robots, and copies of the page
-     opened anywhere but the live site, only read the number. If the service can't be
-     reached, the counter stays hidden. */
+     a free counting service. A browser adds at most one view a day, so reloads and
+     repeat visits on the same day don't inflate it. Search-engine robots, and copies
+     of the page opened anywhere but the live site, only read the number. Nothing about
+     the visitor is stored except the date of their last view, in their own browser.
+     If the service can't be reached, the counter stays hidden. */
   var views = document.getElementById('views');
   if (views && window.fetch) {
     var START = 396;   // the counter was set up at 396, so the first visit shows 397
     var COUNTER = 'https://abacus.jsn.cam/ACTION/ujjayanta-web.github.io/random-time-pass';
+    var today = new Date().toLocaleDateString('en-CA');   // YYYY-MM-DD, local time
+    var lastView = null;
+    try { lastView = localStorage.getItem('viewed-on'); } catch (e) {}
     var onLiveSite = location.hostname === 'ujjayanta-web.github.io';
     var robot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent);
-    var counted = false;
-    try { counted = sessionStorage.getItem('counted') === '1'; } catch (e) {}
-    var action = onLiveSite && !robot && !counted ? 'hit' : 'get';
+    var action = onLiveSite && !robot && lastView !== today ? 'hit' : 'get';
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : 0;
-    fetch(COUNTER.replace('ACTION', action), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    fetch(COUNTER.replace('ACTION', action), { cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
         var n = d && d.value;
         if (typeof n !== 'number' || n < 1) return;
-        if (action === 'hit') { try { sessionStorage.setItem('counted', '1'); } catch (e) {} }
+        if (action === 'hit') { try { localStorage.setItem('viewed-on', today); } catch (e) {} }
         // the service drops a counter after about six months with no visits; if that
         // ever happens it starts again from 1, so carry on from the starting number
         if (n < START) n += START;
-        document.getElementById('view-count').textContent = n.toLocaleString('en');
-        views.hidden = false;
+        showViews(n);
       })
       .catch(function () {})
       .then(function () { clearTimeout(timer); });
+  }
+
+  // show the number; the first time the footer comes into view it runs up to it
+  function showViews(n) {
+    var out = document.getElementById('view-count');
+    function put(v) { out.textContent = Math.round(v).toLocaleString('en-IN'); }
+    views.hidden = false;
+    put(n);
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    var watch = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      watch.disconnect();
+      var from = Math.max(0, n - 50), began = performance.now(), LENGTH = 1200;
+      put(from);
+      requestAnimationFrame(function tick(now) {
+        var t = Math.min(1, (now - began) / LENGTH);
+        put(from + (n - from) * (1 - Math.pow(1 - t, 4)));   // fast at first, settling at the end
+        if (t < 1) requestAnimationFrame(tick);
+      });
+    }, { threshold: 1 });
+    watch.observe(views);
   }
 
   /* ---------------- 3D molecule models ---------------- */
