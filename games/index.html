@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time Pass Arcade</title>
-<meta name="claude:search" content="A free browser game arcade with fourteen small games: an orbit-hopping dodger, a brick breaker, a snake-style comet game, a slide-and-merge puzzle with chemical elements, a memory card match, four in a row against the computer, a falling-words typing game and a reaction-time test, plus a Pocket classics section of six games drawn on a green pixel phone screen with a 2/4/6/8 keypad: a classic comet game, mancala against the phone, a side-scrolling space shooter, a falling ball between rising ledges, a bouncing-ball platformer and a code-breaking puzzle. Tomato red, deep grape and sunshine yellow, with an illustrated arcade cabinet that plays a demo. Best scores and time played are kept in the browser.">
-<meta name="description" content="Fourteen small games that run in your browser, including six old-phone style Pocket classics with a green pixel screen and keypad. Nothing to install, no sign-up.">
+<meta name="claude:search" content="A free browser game arcade with fourteen small games: an orbit-hopping dodger, a brick breaker, a snake-style comet game, a slide-and-merge puzzle with chemical elements, a memory card match, four in a row against the computer, a falling-words typing game and a reaction-time test, plus Emerald Wilds, a 3D jungle island adventure with jeeps, boats, poachers to escape, five missions and twenty golden idols, and a Pocket classics section of six games drawn on a green pixel phone screen with a 2/4/6/8 keypad: a classic comet game, mancala against the phone, a side-scrolling space shooter, a falling ball between rising ledges, a bouncing-ball platformer and a code-breaking puzzle. Tomato red, deep grape and sunshine yellow, with an illustrated arcade cabinet that plays a demo. Best scores and time played are kept in the browser.">
+<meta name="description" content="Fourteen small games that run in your browser, six old-phone style Pocket classics, and Emerald Wilds, a 3D jungle adventure with jeeps, boats and missions. Nothing to install, no sign-up.">
 <link rel="canonical" href="https://ujjayanta-web.github.io/Random-time-pass/games/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Time Pass Arcade">
@@ -46,7 +46,7 @@
         <svg viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="9" fill="#1d1530"/><circle cx="11" cy="11" r="3.4" fill="#ffd23f"/><circle cx="18" cy="18" r="3.4" fill="#ffd23f"/><circle cx="25" cy="25" r="3.4" fill="#ffd23f"/></svg>
         <span>Time Pass Arcade</span>
       </a>
-      <nav aria-label="Sections"><a href="#games">Games</a><a href="#retro">Retro</a><a href="#stats">Stats</a></nav>
+      <nav aria-label="Sections"><a href="#games">Games</a><a href="#adventure">Adventure</a><a href="#retro">Retro</a><a href="#stats">Stats</a></nav>
     </div>
   </header>
 
@@ -54,7 +54,7 @@
     <div class="wrap">
       <div class="hero-copy">
         <h1>Time Pass Arcade</h1>
-        <p class="lede">Fourteen small games that run right here in your browser, on a phone or a computer, six of them in the style of old keypad phones. Nothing to install, no sign-up, and your best scores stay on this device.</p>
+        <p class="lede">Fourteen small games that run right here in your browser, on a phone or a computer, six of them in the style of old keypad phones, plus a 3D jungle adventure. Nothing to install, no sign-up, and your best scores stay on this device.</p>
         <div class="cta">
           <button class="btn btn-ink" id="rand" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/></svg>
@@ -151,6 +151,19 @@
         <div class="chips" id="chips" role="group" aria-label="Filter games by kind"></div>
       </div>
       <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="wilds" id="adventure">
+    <div class="wrap">
+      <a class="wl-shot" href="jungle/" tabindex="-1" aria-hidden="true"><img src="jungle/cover.jpg" alt="" width="1200" height="675" loading="lazy" decoding="async"></a>
+      <div class="wl-copy">
+        <p class="wl-kick">New · 3D adventure</p>
+        <h2>Emerald Wilds</h2>
+        <p class="sub">A whole jungle island to roam in 3D. Drive jeeps over the hills, take a boat up the river gorge, free caged parrots and shake off the poachers across five missions. Twenty golden idols are hidden around the island.</p>
+        <ul class="wl-facts"><li>5 missions</li><li>Jeeps and boats</li><li>20 golden idols</li><li>Keyboard, mouse or touch</li></ul>
+        <div class="wl-cta"><a class="btn btn-sun" href="jungle/">Play Emerald Wilds</a><span class="wl-prog" id="wl-prog"></span></div>
+      </div>
     </div>
   </section>
 

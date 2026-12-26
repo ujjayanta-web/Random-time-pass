@@ -322,6 +322,21 @@ kbd { font: 600 13px/1 var(--fb); background: var(--ink3); color: var(--paper); 
   .phone { position: relative; top: 0; width: min(46%, 170px); justify-self: center; }
 }
 
+/* the Emerald Wilds band on the hub */
+.wilds { background: #0f2a1c; color: #f6efd8; padding: clamp(36px, 5vw, 76px) var(--side); }
+.wilds .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.wl-shot { display: block; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 3px #2fbf7a, 0 18px 40px rgba(0,0,0,.35); transition: transform .2s; }
+.wl-shot:hover { transform: translateY(-4px); }
+.wl-shot img { display: block; width: 100%; height: auto; }
+.wl-kick { font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #2fbf7a; margin: 0 0 8px; }
+.wilds h2 { font-size: clamp(32px, 4.6vw, 52px); color: #ffd23f; }
+.wilds .sub { margin-top: 12px; color: #d6ecd9; max-width: 36em; }
+.wl-facts { list-style: none; padding: 0; margin: 18px 0 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-facts li { border: 2px solid rgba(47,191,122,.55); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 500; }
+.wl-cta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.wl-prog { font-size: 14px; color: #d6ecd9; }
+@media (max-width: 760px) { .wilds .wrap { grid-template-columns: minmax(0, 1fr); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -379,6 +379,13 @@ const Arcade = (() => {
     el.reset.innerHTML = secs || plays || Object.keys(data.best).length
       ? '<button class="btn btn-line" type="button" data-a="ask">Clear my scores and times</button>' : '';
 
+    const wl = document.getElementById('wl-prog');
+    if (wl) {
+      let w = null;
+      try { w = JSON.parse(localStorage.getItem('emerald-wilds-v1')); } catch (err) { w = null; }
+      wl.textContent = w && Array.isArray(w.done) && (w.done.length || (w.idols || []).length) ? `${w.done.length} of 5 missions · ${(w.idols || []).length} of 20 idols` : '';
+    }
+
     const last = games.find(g => g.id === data.last);
     el.resume.hidden = !last;
     if (last) el.resume.innerHTML = `Last played: <a href="#${last.id}">${last.title}</a>`;
