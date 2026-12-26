@@ -1,0 +1,7 @@
+/* The choice between sample people takes the place of logging in and out. */
+.top nav { display: none !important; }
+.as { display: flex; align-items: center; gap: 14px; color: var(--on-inr); font-weight: 600; }
+.people { display: flex; border: 2px solid currentColor; border-radius: 4px; }
+.people button { min-width: 72px; min-height: 42px; padding: 0 14px; border: 0; background: none; font-weight: 600; }
+.people button[aria-pressed="true"] { background: var(--on-inr); color: var(--inr); }
+@media (max-width: 720px) { .as > span { display: none; } }

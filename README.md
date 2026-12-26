@@ -56,6 +56,19 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
+## View counter
+
+The "profile views" number at the bottom of the page (with the eye icon) is kept by
+[Abacus](https://github.com/JasonLovesDoggo/abacus), a free counting service, because GitHub Pages can only serve files.
+The code is in `assets/main.js` under "view counter".
+
+- It started at 397 in December 2026. A browser adds at most one view a day, so reloads and repeat visits on the same
+  day don't add views.
+- The first time the footer scrolls into view, the number runs up to its value (not for visitors who turn off motion).
+- Search-engine robots, and copies of the page opened anywhere other than the live site, only read the number.
+- If the service is down, the counter is simply hidden.
+- Abacus deletes a counter after about six months with no visits. The code handles this by carrying on from 397.
+
 ## Time Pass Arcade (`games/`)
 
 A separate gaming site that lives next to the academic page, at **https://ujjayanta-web.github.io/Random-time-pass/games/**
