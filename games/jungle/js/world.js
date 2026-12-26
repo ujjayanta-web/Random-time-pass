@@ -274,15 +274,46 @@ export function buildWorld(scene, { shadows = true } = {}) {
     const at = d => ({ x: f.x + ux * d, z: f.z + uz * d });
     let dTop = 0, dWater = 0;
     for (let d = 0; d < L; d += 0.5) { const p = at(d); const rd = T.riverInfo(p.x, p.z).d; if (!dTop && rd < 23) dTop = d; if (!dWater && heightAt(p.x, p.z) < 0.6) { dWater = d; break; } }
-    const top = at(dTop), wat = at(dWater + 1), hTop = heightAt(top.x, top.z), deckY = 1.2;
-    const run = dWater + 1 - dTop, mid = at((dTop + dWater + 1) / 2);
-    const steps = Math.max(4, Math.round((hTop - deckY) / 0.45));
+    const deckY = 1.2, dS = dTop - 1, dEnd = dWater + 1, hTop = heightAt(at(dTop).x, at(dTop).z);
+    // The bank is rounded at the top, so a straight flight would sink into it. Each step sits
+    // above the highest ground under it instead, and all steps have the same rise.
+    const groundUnder = (d, pick) => {
+      let h = pick === Math.max ? -1e9 : 1e9;
+      for (const e of [-0.3, 0, 0.3]) for (const w of [-1.6, -0.8, 0, 0.8, 1.6]) { const p = at(d + e); h = pick(h, heightAt(p.x + uz * w, p.z - ux * w)); }
+      return h;
+    };
+    const prof = [];
+    for (let d = dS; d < dEnd + 0.05; d += 0.1) prof.push({ d, y: Math.max(lerp(hTop, deckY, clamp((d - dTop) / (dEnd - dTop), 0, 1)), groundUnder(d, Math.max) + 0.3) });
+    for (let i = prof.length - 2; i >= 0; i--) prof[i].y = Math.max(prof[i].y, prof[i + 1].y);
+    const yTop = prof[0].y, steps = Math.max(4, Math.ceil((yTop - deckY) / 0.42)), rise = (yTop - deckY) / steps;
+    const dAt = lv => { for (const q of prof) if (q.y <= lv + 1e-6) return q.d; return dEnd; };
+    const walk = [[dS, yTop]];
+    let lastRail = null;
     for (let k = 0; k < steps; k++) {
-      const t = k / steps, p = at(dTop + t * run), y = lerp(hTop, deckY, t);
-      add(new Box(3, 0.22, run / steps + 0.05), 0x8a6a45, p.x, y - 0.11, p.z, 0, dyaw, 0);
-      if (k % 3 === 0) { add(new Box(0.12, Math.max(0.5, y + 2), 0.12), 0x5a4030, p.x + uz * 1.6, (y - 2) / 2, p.z - ux * 1.6); add(new Box(0.12, Math.max(0.5, y + 2), 0.12), 0x5a4030, p.x - uz * 1.6, (y - 2) / 2, p.z + ux * 1.6); }
+      const y = yTop - k * rise, d0 = k ? dAt(y) : dS, d1 = k === steps - 1 ? dEnd : Math.max(dAt(y - rise), d0 + 0.05), len = d1 - d0, c = at((d0 + d1) / 2);
+      const foot = Math.min(groundUnder(d0, Math.min), groundUnder(d1, Math.min)) - 0.4;
+      add(new Box(3, y - foot, len), 0x6e5236, c.x, (y + foot) / 2, c.z, 0, dyaw, 0);
+      add(new Box(3.1, 0.14, len + 0.06), 0x8a6a45, c.x, y - 0.06, c.z, 0, dyaw, 0);
+      // the block under a step is solid so you can't walk into the staircase from the side; it stops
+      // a metre below the step so it never catches the feet of someone climbing
+      if (y - 1 > foot + 0.1) cols.box(c.x, c.z, 1.5, len / 2, dyaw, foot, y - 1, false);
+      walk.push([(d0 + d1) / 2, y]);
+      // a hand rail on both sides
+      if (k % 4 === 0 || k === steps - 1) {
+        for (const w of [1.45, -1.45]) add(new Box(0.12, 1.1, 0.12), 0x5a4030, c.x + uz * w, y + 0.55, c.z - ux * w);
+        if (lastRail) {
+          const [pd, py] = lastRail, dd = (d0 + d1) / 2 - pd, dy = py - y, m = at(pd + dd / 2), L = Math.hypot(dd, dy), pitch = Math.atan2(dy, dd);
+          for (const w of [1.45, -1.45]) add(new Box(0.09, 0.09, L), 0x5a4030, m.x + uz * w, (py + y) / 2 + 1.05, m.z - ux * w, pitch, dyaw, 0);
+        }
+        lastRail = [(d0 + d1) / 2, y];
+      }
     }
-    cols.ramp(mid.x, mid.z, 1.5, run / 2, dyaw, hTop, deckY);
+    walk.push([dEnd, deckY]);
+    // walking uses smooth ramps from step to step
+    for (let i = 0; i < walk.length - 1; i++) {
+      const [da, ya] = walk[i], [db, yb] = walk[i + 1], c = at((da + db) / 2);
+      cols.ramp(c.x, c.z, 1.5, Math.max(0.03, (db - da) / 2), dyaw, ya, yb);
+    }
     let dDeep = dWater + 12;
     for (let d = dWater; d < L + 40; d += 0.5) { const p = at(d); if (-heightAt(p.x, p.z) >= 1.9) { dDeep = d; break; } }
     const dockLen = clamp(dDeep - dWater - 2, 9, 22), dockC = at(dWater + 1 + dockLen / 2);

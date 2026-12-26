@@ -335,13 +335,17 @@ export function createActors(scene, W, game) {
     v.driver = null;
     let p;
     if (v.kind === 'boat') {
-      // step onto nearby land if there is some, otherwise into the water
+      // step onto a nearby dock or land if there is some, otherwise into the water
       p = null;
-      for (let r = 2; r <= 6 && !p; r += 1) for (let a = 0; a < TAU; a += Math.PI / 8) { const x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r; if (depthAt(x, z) < 0.6 && !W.blocked(x, z, 0.4, groundAt(x, z) + 0.1)) { p = { x, z }; break; } }
+      for (let r = 2; r <= 6 && !p; r += 0.5) for (let a = 0; a < TAU; a += Math.PI / 12) {
+        const x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r, g = groundAt(x, z, WATER + 1.5);
+        if ((depthAt(x, z) < 0.6 || g > WATER + 0.3) && !W.blocked(x, z, 0.4, g + 0.1)) { p = { x, z }; break; }
+      }
       if (!p) p = v.toWorld(1.8, 0);
     } else p = v.dropOffPoint();
     player.x = p.x; player.z = p.z; player.y = groundAt(p.x, p.z, v.kind === 'boat' ? WATER + 1.5 : v.y + 1);
     player.vx = player.vz = player.vy = 0;
+    player.swimming = player.y < WATER - 0.6;
     player.yaw = v.yaw;
     player.vehicle = null;
     game.sfx('door');
@@ -376,7 +380,7 @@ export function createActors(scene, W, game) {
     let dx = cfx * m.y + rx * m.x, dz = cfz * m.y + rz * m.x;
     const sprint = input.down('sprint') || (input.isTouch && m.mag > 0.92);
     const depth = depthAt(player.x, player.z);
-    player.swimming = depth > 1.3 && player.y < WATER - 0.6 || (player.swimming && depth > 1.05);
+    player.swimming = depth > 1.3 && player.y < WATER - 0.6 || (player.swimming && depth > 1.05 && player.y < WATER - 0.3);
     let speed = player.swimming ? 3.4 : sprint ? 8.2 : 4.6;
     speed *= Math.min(1, m.mag * 1.15);
     if (player.downT > 0) { player.downT -= dt; dx = dz = 0; speed = 0; }
@@ -391,7 +395,19 @@ export function createActors(scene, W, game) {
     if (r > HALF + 20) { player.x *= (HALF + 20) / r; player.z *= (HALF + 20) / r; game.toast('The currents push you back toward the island.'); }
     // steep slopes are too much to walk up
     const n = terrainNormal(player.x, player.z);
-    if (n.y < 0.6 && !player.swimming && Math.abs(player.y - heightAt(ox, oz)) < 0.3 && heightAt(player.x, player.z) > heightAt(ox, oz) + 0.01) { player.x = ox + n.x * 0.04; player.z = oz + n.z * 0.04; }
+    // (only bare ground: stairs, ramps and decks built over a steep bank can always be climbed)
+    const bare = (x, z) => groundAt(x, z, player.y) <= heightAt(x, z) + 0.02;
+    if (n.y < 0.6 && !player.swimming && Math.abs(player.y - heightAt(ox, oz)) < 0.3 && heightAt(player.x, player.z) > heightAt(ox, oz) + 0.01 && bare(ox, oz) && bare(player.x, player.z)) { player.x = ox + n.x * 0.04; player.z = oz + n.z * 0.04; }
+    // a swimmer can pull up onto a dock, deck or stairs that is close above the water
+    if (player.swimming && player.downT <= 0 && Math.hypot(player.vx, player.vz) > 0.8) {
+      const sp = Math.hypot(player.vx, player.vz), qx = player.x + player.vx / sp * 0.6, qz = player.z + player.vz / sp * 0.6;
+      const gq = groundAt(qx, qz, WATER + 1.6);
+      if (gq > WATER + 0.3 && gq > heightAt(qx, qz) + 0.3 && !W.blocked(qx, qz, 0.38, gq + 0.05)) {
+        player.x = qx; player.z = qz; player.y = gq; player.vy = 0; player.swimming = false;
+        game.sfx('jump');
+        fx.emit(qx, WATER + 0.1, qz, 6, { color: 0xe8fbff, speed: 1.2, up: 1.6, life: 0.6, grav: 6 });
+      }
+    }
     const p = { x: player.x, z: player.z };
     collide(p, 0.38, player.y, 1.75);
     player.x = p.x; player.z = p.z;
