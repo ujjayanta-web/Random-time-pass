@@ -77,6 +77,8 @@ export function createAudio() {
     fail: () => [392, 330, 262].forEach((f, i) => tone(f, f * 0.98, 0.3, { type: 'triangle', gain: 0.12, delay: i * 0.16 })),
     hurt: () => tone(300, 160, 0.18, { type: 'sawtooth', gain: 0.06 }),
     horn: () => { tone(330, 330, 0.35, { type: 'square', gain: 0.06 }); tone(415, 415, 0.35, { type: 'square', gain: 0.05 }); },
+    bounce: () => { tone(220, 880, 0.22, { type: 'sine', gain: 0.12 }); tone(440, 1320, 0.18, { type: 'triangle', gain: 0.05, delay: 0.04 }); },
+    sizzle: () => noise(0.5, { gain: 0.25, freq: 3000, sweep: 900, q: 0.6 }),
   };
 
   return {

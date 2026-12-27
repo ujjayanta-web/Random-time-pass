@@ -3,6 +3,7 @@ import * as THREE from '../lib/three.min.js';
 import { makePerson, posePerson, makeJeep, makeBoat, makeTapir, makeBird, piece, bakedMesh } from './models.js';
 import { clamp, lerp, mulberry32 } from './noise.js';
 import { WATER, HALF } from './terrain.js';
+import { WORLD_R } from './islands.js';
 
 const G = 20, TAU = Math.PI * 2;
 export const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
@@ -73,9 +74,12 @@ function makeStars() {
 
 export function createActors(scene, W, game) {
   const fx = createFx(scene);
+  W.fxRef.fx = fx;
   const rng = mulberry32(777);
   const { groundAt, heightAt, collide, depthAt } = W;
-  const terrainNormal = W.T.normalAt;
+  const terrainNormal = W.normalAt;
+  // the island an (x, z) point belongs to, if any
+  const isleAt = (x, z) => W.isles.find(s => Math.abs(x - s.x) < 230 && Math.abs(z - s.z) < 230) || null;
 
   function los(a, ah, b, bh) {
     for (let t = 0.12; t < 0.95; t += 0.12) {
@@ -195,7 +199,9 @@ export function createActors(scene, W, game) {
       else if (throttle < -0.05) this.speed += (this.speed > 0 ? -ACC * 1.6 : -ACC * 0.6) * -throttle * dt;
       this.speed -= this.speed * (brake ? 2.4 : 0.35) * dt;
       this.speed = clamp(this.speed, -6, MAX);
-      this.yaw -= this.steer * 1.25 * clamp(Math.abs(this.speed) / 5, 0, 1) * Math.sign(this.speed || 1) * dt;
+      // nearly stopped (say, nosed into a bank), the boat pivots the way the throttle asks
+      const turnDir = Math.abs(this.speed) > 0.6 ? Math.sign(this.speed) : throttle < -0.05 ? -1 : 1;
+      this.yaw -= this.steer * 1.25 * clamp(Math.abs(this.speed) / 5, 0.4, 1) * turnDir * dt;
       const ox = this.x, oz = this.z;
       this.x += this.fx * this.speed * dt;
       this.z += this.fz * this.speed * dt;
@@ -204,12 +210,18 @@ export function createActors(scene, W, game) {
       if (depthAt(nose.x, nose.z) < 0.55 || depthAt(this.x, this.z) < 0.7) {
         this.x = ox; this.z = oz;
         if (Math.abs(this.speed) > 3) events = { crash: Math.abs(this.speed) * 0.6 };
-        this.speed *= -0.3;
+        this.speed = Math.abs(this.speed) > 2 ? this.speed * -0.3 : 0;
       }
       for (const off of [1.2, -1.2]) {
         const c = this.toWorld(0, off), p = { x: c.x, z: c.z };
         const h = collide(p, 1.0, WATER - 1, 2.2, 0);
-        if (h) { this.x += p.x - c.x; this.z += p.z - c.z; if (Math.abs(this.speed) > 4) events = { crash: Math.abs(this.speed) * 0.5 }; this.speed *= 0.5; }
+        if (h) {
+          this.x += p.x - c.x; this.z += p.z - c.z;
+          // a head-on knock stops the boat; a glancing one lets it slide along
+          const into = Math.max(0, -(this.fx * h.nx + this.fz * h.nz) * Math.sign(this.speed || 1));
+          if (Math.abs(this.speed) > 4 && into > 0.5) events = { crash: Math.abs(this.speed) * 0.5 * into };
+          this.speed *= 1 - 0.85 * into * into - 0.04;
+        }
       }
       this.y = WATER - 0.25 + W.waveAt(this.x, this.z);
       this.pitch = lerp(this.pitch, -clamp(this.speed, 0, 20) * 0.011 - (W.waveAt(nose.x, nose.z) - W.waveAt(this.x, this.z)) * 0.3, clamp(dt * 4, 0, 1));
@@ -224,7 +236,7 @@ export function createActors(scene, W, game) {
       return events;
     }
     bound() {
-      const r = Math.hypot(this.x, this.z), lim = HALF + 60;
+      const r = Math.hypot(this.x, this.z), lim = WORLD_R;
       if (r > lim) { this.x *= lim / r; this.z *= lim / r; this.speed *= 0.5; }
     }
     sync(dt) {
@@ -320,6 +332,7 @@ export function createActors(scene, W, game) {
 
   function enterVehicle(v) {
     player.vehicle = v;
+    player.swimming = false; player.climb = null;
     v.driver = 'player';
     v.flooded = v.kind === 'jeep' ? v.flooded : false;
     v.mesh.add(player.mesh);
@@ -337,7 +350,7 @@ export function createActors(scene, W, game) {
     if (v.kind === 'boat') {
       // step onto a nearby dock or land if there is some, otherwise into the water
       p = null;
-      for (let r = 2; r <= 6 && !p; r += 0.5) for (let a = 0; a < TAU; a += Math.PI / 12) {
+      for (let r = 2; r <= 8 && !p; r += 0.5) for (let a = 0; a < TAU; a += Math.PI / 12) {
         const x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r, g = groundAt(x, z, WATER + 1.5);
         if ((depthAt(x, z) < 0.6 || g > WATER + 0.3) && !W.blocked(x, z, 0.4, g + 0.1)) { p = { x, z }; break; }
       }
@@ -367,7 +380,7 @@ export function createActors(scene, W, game) {
     player.hurtT = 0;
     player.invuln = 1.5;
     game.onHurt(amount, why);
-    if (!player.vehicle && power > 0) { player.knock(fromX, fromZ, power); player.downT = 0.8; }
+    if (!player.vehicle && power > 0) { player.climb = null; player.knock(fromX, fromZ, power); player.downT = 0.8; }
   }
 
   function updatePlayer(dt, input, camYaw) {
@@ -378,6 +391,17 @@ export function createActors(scene, W, game) {
     const m = input.move();
     const cfx = Math.sin(camYaw), cfz = Math.cos(camYaw), rx = -cfz, rz = cfx;
     let dx = cfx * m.y + rx * m.x, dz = cfz * m.y + rz * m.x;
+    // ladders: walk into one to climb it, walk away from it to climb down, jump to let go
+    if (player.climb) return climbLadder(dt, player.climb, dx, dz, input);
+    if (player.downT <= 0 && !player.swimming && m.mag > 0.3) {
+      const ml = Math.hypot(dx, dz) || 1;
+      for (const L of W.ladders) {
+        const toward = -(dx * L.ox + dz * L.oz) / ml;
+        const below = Math.hypot(player.x - L.x, player.z - L.z) < 0.95 && player.y < L.top - 1 && toward > 0.5;
+        const above = Math.hypot(player.x - L.edge.x, player.z - L.edge.z) < 0.85 && Math.abs(player.y - L.top) < 0.35 && toward < -0.6;
+        if (below || above) { player.climb = L; player.vx = player.vz = player.vy = 0; if (above) player.y = L.top - 0.5; return climbLadder(dt, L, dx, dz, input); }
+      }
+    }
     const sprint = input.down('sprint') || (input.isTouch && m.mag > 0.92);
     const depth = depthAt(player.x, player.z);
     player.swimming = depth > 1.3 && player.y < WATER - 0.6 || (player.swimming && depth > 1.05 && player.y < WATER - 0.3);
@@ -385,19 +409,31 @@ export function createActors(scene, W, game) {
     speed *= Math.min(1, m.mag * 1.15);
     if (player.downT > 0) { player.downT -= dt; dx = dz = 0; speed = 0; }
     const grounded = player.y <= groundAt(player.x, player.z, player.y) + 0.05;
-    const k = player.downT > 0 ? 2 : grounded || player.swimming ? 12 : 2.5;
+    const here = isleAt(player.x, player.z), ice = here?.ice;
+    const onIce = !!ice && grounded && Math.abs(player.y - ice.y) < 0.4 && Math.hypot(player.x - ice.x, player.z - ice.z) < ice.r;
+    if (onIce) speed *= 1.15;
+    player.launchT = Math.max(0, (player.launchT || 0) - dt);
+    const k = player.launchT > 0 ? 0 : player.downT > 0 ? 2 : onIce ? 1.4 : grounded || player.swimming ? 12 : 2.5;
     player.vx = lerp(player.vx, dx * speed, clamp(k * dt, 0, 1));
     player.vz = lerp(player.vz, dz * speed, clamp(k * dt, 0, 1));
     const ox = player.x, oz = player.z;
     player.x += player.vx * dt; player.z += player.vz * dt;
     // the island ends somewhere
     const r = Math.hypot(player.x, player.z);
-    if (r > HALF + 20) { player.x *= (HALF + 20) / r; player.z *= (HALF + 20) / r; game.toast('The currents push you back toward the island.'); }
+    if (r > WORLD_R - 20) { player.x *= (WORLD_R - 20) / r; player.z *= (WORLD_R - 20) / r; game.toast('The currents are too strong out here. Head back toward the islands.'); }
     // steep slopes are too much to walk up
     const n = terrainNormal(player.x, player.z);
     // (only bare ground: stairs, ramps and decks built over a steep bank can always be climbed)
     const bare = (x, z) => groundAt(x, z, player.y) <= heightAt(x, z) + 0.02;
-    if (n.y < 0.6 && !player.swimming && Math.abs(player.y - heightAt(ox, oz)) < 0.3 && heightAt(player.x, player.z) > heightAt(ox, oz) + 0.01 && bare(ox, oz) && bare(player.x, player.z)) { player.x = ox + n.x * 0.04; player.z = oz + n.z * 0.04; }
+    if (n.y < 0.6 && !player.swimming && Math.abs(player.y - heightAt(ox, oz)) < 0.3 && heightAt(player.x, player.z) > heightAt(ox, oz) + 0.01 && bare(ox, oz) && bare(player.x, player.z)) {
+      // too steep to climb: keep only the sideways part of the step, so you slide along the slope and can find a way round
+      const hl = Math.hypot(n.x, n.z) || 1, ux = -n.x / hl, uz = -n.z / hl;
+      let mx = player.x - ox, mz = player.z - oz;
+      const up = mx * ux + mz * uz;
+      if (up > 0) { mx -= ux * up; mz -= uz * up; }
+      player.x = ox + mx + n.x * 0.02; player.z = oz + mz + n.z * 0.02;
+      if (heightAt(player.x, player.z) > heightAt(ox, oz) + 0.05) { player.x = ox + n.x * 0.04; player.z = oz + n.z * 0.04; }
+    }
     // a swimmer can pull up onto a dock, deck or stairs that is close above the water
     if (player.swimming && player.downT <= 0 && Math.hypot(player.vx, player.vz) > 0.8) {
       const sp = Math.hypot(player.vx, player.vz), qx = player.x + player.vx / sp * 0.6, qz = player.z + player.vz / sp * 0.6;
@@ -422,18 +458,27 @@ export function createActors(scene, W, game) {
         if (g < player.y - 0.35) player.vy = 0; // walked off an edge: start falling
         else { player.y = g; player.vy = 0; player.airT = 0; }
         if (input.pressed('jump') && player.downT <= 0) { player.vy = 7.2; player.y += 0.02; game.sfx('jump'); }
+        // springy mushroom caps throw you up high
+        const pad = here?.pads.find(q => Math.abs(player.y - q.top) < 0.3 && Math.abs(player.x - q.x) < q.hw && Math.abs(player.z - q.z) < q.hw);
+        if (pad && player.downT <= 0) {
+          player.vy = pad.v * (input.down('jump') ? 1.12 : 1); player.y += 0.05;
+          game.sfx('bounce');
+          fx.emit(player.x, player.y + 0.2, player.z, 10, { color: 0xbaffef, speed: 2.6, up: 2.5, life: 0.8, grav: 3 });
+        }
       }
       if (player.y > g + 0.001 || player.vy > 0) {
         player.vy -= G * dt;
         player.y += player.vy * dt;
         player.airT += dt;
         if (player.y <= g) {
-          if (player.vy < -14) hurtPlayer(Math.round((-player.vy - 14) * 4), player.x, player.z, 0, 'fall');
+          const soft = here?.pads.some(q => Math.abs(g - q.top) < 0.3 && Math.abs(player.x - q.x) < q.hw && Math.abs(player.z - q.z) < q.hw);
+          if (player.vy < -14 && !soft) hurtPlayer(Math.round((-player.vy - 14) * 4), player.x, player.z, 0, 'fall');
           if (player.vy < -6) fx.emit(player.x, g + 0.1, player.z, 5, { color: 0xb59a72, speed: 1.5, up: 0.8, life: 0.6, grav: 2 });
           player.y = g; player.vy = 0;
         }
       }
     }
+    if (here) hazards(here);
     const sp = Math.hypot(player.vx, player.vz);
     if (sp > 0.3 && player.downT <= 0) player.yaw = lerpAngle(player.yaw, Math.atan2(player.vx, player.vz), dt * 12);
     player.phase += dt * (player.swimming ? 4 : sp > 5.5 ? sp * 1.75 : sp * 2.5);
@@ -443,6 +488,43 @@ export function createActors(scene, W, game) {
     posePerson(player.mesh, player.mode, player.phase);
     if (player.mode === 'down') { player.mesh.userData.rig.hips.rotation.x = -1.35; player.mesh.userData.rig.hips.position.y = 0.35; }
     if (player.mode === 'run' && grounded && rng() < 0.08) fx.emit(player.x, player.y + 0.1, player.z, 1, { color: 0xb59a72, speed: 0.6, up: 0.5, life: 0.5, grav: 0.5 });
+    return null;
+  }
+
+  // lava and steam vents hurt; lava also throws you back out toward the rim
+  function hazards(isle) {
+    for (const h of isle.hazards) {
+      const d = Math.hypot(player.x - h.x, player.z - h.z);
+      if (d > h.r || player.y > h.top) continue;
+      if (h.kind === 'vent' && !h.vent.on) continue;
+      if (player.invuln > 0) continue;
+      if (h.kind === 'lava') {
+        hurtPlayer(h.hit, h.x, h.z, 0, 'lava');
+        // the lava spits you up and out over the rim
+        const a = Math.atan2(player.z - h.z, player.x - h.x) + (Math.hypot(player.x - h.x, player.z - h.z) < 0.5 ? rng() * TAU : 0);
+        player.vx = Math.cos(a) * 9.5; player.vz = Math.sin(a) * 9.5; player.vy = 17.5; player.y += 0.1; player.downT = 0; player.launchT = 2.2;
+        fx.emit(player.x, player.y, player.z, 14, { color: 0xff7a2a, speed: 3, up: 4, life: 0.7, grav: 8 });
+      } else {
+        hurtPlayer(h.hit, h.x, h.z, 6, h.why);
+        player.vy = 6;
+      }
+    }
+  }
+
+  function climbLadder(dt, L, dx, dz, input) {
+    player.x = L.x + L.ox * 0.42; player.z = L.z + L.oz * 0.42;
+    player.yaw = Math.atan2(-L.ox, -L.oz);
+    const up = clamp(-(dx * L.ox + dz * L.oz), -1, 1);   // toward the tower climbs up
+    player.y += up * 2.8 * dt;
+    player.phase += Math.abs(up) * dt * 7;
+    player.airT = 0; player.vy = 0;
+    if (player.y >= L.top) { player.climb = null; player.x = L.deck.x; player.z = L.deck.z; player.y = L.top; }
+    else if (up < 0 && player.y <= heightAt(player.x, player.z) + 0.05) { player.climb = null; player.y = groundAt(player.x, player.z, player.y + 0.3); }
+    else if (input.pressed('jump')) { player.climb = null; player.vx = L.ox * 3; player.vz = L.oz * 3; player.vy = 2.5; }
+    player.mode = up ? 'walk' : 'idle';
+    player.mesh.position.set(player.x, player.y, player.z);
+    player.mesh.rotation.set(0, player.yaw, 0);
+    posePerson(player.mesh, player.mode, player.phase);
     return null;
   }
 
@@ -466,8 +548,8 @@ export function createActors(scene, W, game) {
 
   /* ---------- villagers and animals ---------- */
   const villagers = W.spawns.villagers.map(s => {
-    const p = new Person({ shirt: s.color, pants: 0x5a4a3a, hat: rng() < 0.5 ? 'wrap' : null, hatColor: 0xe8d8b0, pack: null, scarf: null, skin: 0xa8714a }, s.x, s.z);
-    Object.assign(p, { home: { x: s.x, z: s.z }, t: rng() * 4, tx: s.x, tz: s.z, dodge: 0 });
+    const p = new Person(s.look || { shirt: s.color, pants: 0x5a4a3a, hat: rng() < 0.5 ? 'wrap' : null, hatColor: 0xe8d8b0, pack: null, scarf: null, skin: 0xa8714a }, s.x, s.z);
+    Object.assign(p, { home: { x: s.x, z: s.z }, t: rng() * 4, tx: s.x, tz: s.z, dodge: 0, roam: s.roam ?? 5 });
     return p;
   });
   const animals = [];
@@ -648,7 +730,7 @@ export function createActors(scene, W, game) {
         else {
           p.walk(dt, player.x, player.z, 5.7);
           speed = 5.7;
-          if (dp < 1.35 && p.tackleCD <= 0 && player.invuln <= 0) { p.tackleCD = 2.8; hurtPlayer(14, p.x, p.z, 7, 'tackle'); game.sfx('tackle'); p.mode = 'tackle'; }
+          if (dp < 1.35 && Math.abs(p.y - player.y) < 1.3 && p.tackleCD <= 0 && player.invuln <= 0) { p.tackleCD = 2.8; hurtPlayer(14, p.x, p.z, 7, 'tackle'); game.sfx('tackle'); p.mode = 'tackle'; }
         }
       } else if (p.ai === 'return') {
         if (p.walk(dt, p.home.x, p.home.z, 3.4) < 1) p.ai = 'patrol';
@@ -718,12 +800,43 @@ export function createActors(scene, W, game) {
   }
 
   /* ================= villagers and animals ================= */
+  const followers = [];
+  function addFollower(look, x, z) {
+    const p = new Person(look, x, z);
+    Object.assign(p, { following: false, lost: 0 });
+    followers.push(p);
+    p.sync();
+    return p;
+  }
+  function removeFollower(p) {
+    const i = followers.indexOf(p);
+    if (i >= 0) followers.splice(i, 1);
+    scene.remove(p.mesh);
+  }
+  function updateFollowers(dt) {
+    for (const p of followers) {
+      const d = dist2(p, player);
+      if (p.following && !player.vehicle) {
+        // keep up: walk when a little behind, hurry when far, and catch up if left a long way back
+        if (d > 28 || Math.abs(p.y - player.y) > 9) {
+          const a = player.yaw + Math.PI;
+          p.x = player.x + Math.sin(a) * 2; p.z = player.z + Math.cos(a) * 2; p.y = groundAt(p.x, p.z, player.y + 1); p.vx = p.vz = 0;
+        } else if (d > 2.6) p.walk(dt, player.x, player.z, d > 7 ? 7.5 : 4.4);
+        else { p.vx *= 0.8; p.vz *= 0.8; }
+      } else { p.vx *= 0.8; p.vz *= 0.8; if (d < 8) p.yaw = lerpAngle(p.yaw, Math.atan2(player.x - p.x, player.z - p.z), dt * 4); }
+      const sp = p.step(dt, { swimOK: true });
+      p.mode = !p.following && d < 10 ? 'wave' : sp > 5 ? 'run' : sp > 0.3 ? 'walk' : 'idle';
+      p.sync();
+    }
+  }
+
   function updateLife(dt, t) {
+    updateFollowers(dt);
     for (const p of villagers) {
       p.dodge = Math.max(0, p.dodge - dt);
       const dp = dist2(p, player);
       p.t -= dt;
-      if (p.t <= 0) { p.t = 4 + rng() * 6; const a = rng() * TAU, r = rng() * 5; p.tx = p.home.x + Math.cos(a) * r; p.tz = p.home.z + Math.sin(a) * r; }
+      if (p.t <= 0) { p.t = 4 + rng() * 6; const a = rng() * TAU, r = rng() * p.roam; p.tx = p.home.x + Math.cos(a) * r; p.tz = p.home.z + Math.sin(a) * r; }
       if (dp < 7 && !player.vehicle) { p.vx *= 0.8; p.vz *= 0.8; p.yaw = lerpAngle(p.yaw, Math.atan2(player.x - p.x, player.z - p.z), dt * 5); }
       else if (p.dodge <= 0) p.walk(dt, p.tx, p.tz, 1.3);
       const sp = p.step(dt);
@@ -786,13 +899,16 @@ export function createActors(scene, W, game) {
     for (const v of [...jeeps, ...boats]) {
       if (v.driver || v.reserved) continue;
       const away = dist2(v, v.spawn) > 30 || v.flooded;
-      if (away && dist2(player, v) > 150 && dist2(player, v.spawn) > 90) v.reset();
+      // a boat may be someone's only way home, so it only goes back when you are far from it and from its pier
+      const far = v.kind === 'boat' ? 380 : 150;
+      if (away && dist2(player, v) > far && dist2(player, v.spawn) > 90) v.reset();
     }
   }
 
   return {
     fx, player, jeeps, boats, poJeeps, foot, villagers, animals, vehicles, alert,
     raise, clearAlert, releaseBirds, enterVehicle, exitVehicle, nearestVehicle, hurtPlayer, disablePoacherJeep,
+    addFollower, removeFollower, followers, isleAt,
     update(dt, input, camYaw, t) {
       updatePlayer(dt, input, camYaw);
       for (const v of [...jeeps, ...boats]) if (!v.driver) { if (v.kind === 'jeep') { if (Math.abs(v.speed) > 0.05 || v.air) v.drive(dt, 0, 0, true); } else v.drive(dt, 0, 0, true); }
@@ -804,6 +920,7 @@ export function createActors(scene, W, game) {
     },
     respawnPlayer(at) {
       if (player.vehicle) exitVehicle();
+      player.climb = null;
       player.x = at.x; player.z = at.z; player.y = groundAt(at.x, at.z, heightAt(at.x, at.z) + 0.5); player.vx = player.vz = player.vy = 0;
       player.health = 100; player.downT = 0; player.invuln = 2; player.swimming = false;
       for (const p of foot) { p.x = p.home.x; p.z = p.home.z; p.y = heightAt(p.x, p.z); p.ai = 'patrol'; p.dizzy = 0; p.stars.visible = false; }

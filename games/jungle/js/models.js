@@ -361,3 +361,60 @@ export function flowerGeometry() {
     piece(new Ico(0.18, 0), 0xff5b6e, 0.3, 0.95, 0.2), piece(new Ico(0.18, 0), 0xffd23f, -0.35, 0.85, 0.1), piece(new Ico(0.18, 0), 0xff7aa8, 0, 0.9, -0.35),
   ]);
 }
+
+/* ---------------- plants and props for the outer islands ---------------- */
+export function pineGeometry(snow = false) {
+  const P = [piece(new Cyl(0.22, 0.38, 3.2, 6), 0x5a4030, 0, 1.6, 0)];
+  const tiers = [[2.6, 3.2, 3.6], [2.1, 2.8, 5.3], [1.55, 2.4, 6.9], [1.0, 2.0, 8.3]];
+  tiers.forEach(([r, h, y], i) => {
+    P.push(piece(new Cone(r, h, 7), i % 2 ? 0x2f5a3a : 0x274f33, 0, y, 0, 0, i * 0.4, 0));
+    if (snow) P.push(piece(new Cone(r * 0.62, h * 0.42, 7), 0xf2f6f8, 0, y + h * 0.31, 0, 0, i * 0.4, 0));
+  });
+  return bake(P);
+}
+export function deadTreeGeometry() {
+  return bake([
+    piece(new Cyl(0.18, 0.42, 6.5, 5), 0x2e2724, 0, 3.25, 0, 0.05, 0, 0.04),
+    piece(new Cyl(0.06, 0.16, 2.8, 4), 0x2e2724, 0.75, 5.4, 0.1, 0, 0, -0.85),
+    piece(new Cyl(0.05, 0.13, 2.2, 4), 0x3a302b, -0.7, 4.6, -0.3, 0.3, 0, 0.95),
+    piece(new Cyl(0.04, 0.1, 1.6, 4), 0x3a302b, 0.1, 6.6, 0.55, 0.8, 0, 0.1),
+  ]);
+}
+export function blossomGeometry() {
+  return bake([
+    piece(new Cyl(0.26, 0.45, 5.5, 6), 0x5a3b3a, 0, 2.75, 0, 0, 0, 0.06),
+    piece(new Cyl(0.08, 0.2, 2.4, 4), 0x5a3b3a, 0.8, 5.0, 0.1, 0, 0, -0.8),
+    piece(new Ico(2.6, 0), 0xf2a6c8, 0.2, 6.6, 0, 0, 0, 0, 1.25, 0.8, 1.25),
+    piece(new Ico(1.9, 0), 0xf7c3db, 1.8, 6.0, 0.7),
+    piece(new Ico(1.8, 0), 0xe58cb8, -1.4, 6.2, -0.9),
+    piece(new Ico(1.4, 0), 0xfad7e6, 0.1, 7.9, -0.2),
+  ]);
+}
+export function mushroomGeometry() {
+  return bake([
+    piece(new Cyl(0.16, 0.22, 0.9, 6), 0xf3ead8, 0, 0.45, 0),
+    piece(new Sph(0.62, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), 0xffffff, 0, 0.82, 0, 0, 0, 0, 1, 0.75, 1),
+    piece(new Cyl(0.11, 0.15, 0.55, 5), 0xf3ead8, 0.55, 0.27, 0.25),
+    piece(new Sph(0.36, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), 0xffffff, 0.55, 0.52, 0.25, 0, 0, 0, 1, 0.75, 1),
+  ]);
+}
+export function grassGeometry() {
+  const P = [];
+  for (let k = 0; k < 5; k++) {
+    const a = k / 5 * Math.PI * 2 + 0.4, g = new THREE.PlaneGeometry(0.16, 0.75);
+    g.translate(0, 0.37, 0);
+    P.push(piece(g, k % 2 ? 0x5c9a3a : 0x4c8a32, Math.cos(a) * 0.12, 0, Math.sin(a) * 0.12, 0.28 * (k % 2 ? 1 : -1), a, 0.22));
+  }
+  return bake(P);
+}
+export function coralGeometry() {
+  const P = [];
+  const cols = [0xff7a8a, 0xff9f4a, 0xb07ae0, 0xffd06a];
+  for (let k = 0; k < 7; k++) {
+    const a = k * 2.4, r = 0.25 + (k % 3) * 0.3, h = 0.5 + (k % 4) * 0.35;
+    P.push(piece(new Cyl(0.06, 0.12, h, 4), cols[k % 4], Math.cos(a) * r, h / 2, Math.sin(a) * r, Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3));
+    P.push(piece(new Ico(0.16, 0), cols[(k + 1) % 4], Math.cos(a) * r * 1.2, h, Math.sin(a) * r * 1.2));
+  }
+  P.push(piece(new Ico(0.55, 0), 0xe86a7a, 0, 0.25, 0, 0, 0, 0, 1.3, 0.6, 1.3));
+  return bake(P);
+}

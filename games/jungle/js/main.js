@@ -2,7 +2,7 @@
 import * as THREE from '../lib/three.min.js';
 import { buildWorld } from './world.js';
 import { createActors, lerpAngle } from './actors.js';
-import { createMissions, MISSIONS } from './missions.js';
+import { createMissions, MISSIONS, ISLE_MISSIONS, ALL_MISSIONS } from './missions.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -77,10 +77,12 @@ const game = {
   banner: (a, b, k) => hud.banner(a, b, k),
   busy: () => caughtT > 0,
   addPoints(n) { save.points = Math.max(0, save.points + n); },
-  onHurt() {
+  onHurt(amount, why) {
     hud.flash();
-    audio.play('hurt');
-    if (A.player.health <= 0 && caughtT <= 0) caught();
+    audio.play(why === 'lava' || why === 'steam' ? 'sizzle' : 'hurt');
+    if (why === 'lava') hud.toast('Too hot! Stay out of the lava.');
+    else if (why === 'steam' && A.player.health > 0) hud.toast('Steam vent! Wait for it to calm down.');
+    if (A.player.health <= 0 && caughtT <= 0) { caughtWhy = why; caught(); }
   },
   onAlert(level, down) {
     if (!down) { audio.play('alert'); hud.toast(level >= 3 ? 'The whole gang is after you!' : level === 2 ? 'More poachers are coming!' : 'A poacher spotted you!'); }
@@ -90,12 +92,13 @@ const game = {
   onVillagerScare() { hud.toast('Careful! Villagers walk here.'); },
   onPoacherJeepDisabled(v, flooded) { game.addPoints(60); hud.toast(flooded ? 'A poacher jeep got stuck in the water · +60' : 'Poacher jeep stopped · +60'); M.onJeepDisabled(v); },
   missionStart(def) { hud.banner(def.name, def.blurb); audio.play('ok'); },
-  missionPassed(def, all) {
+  missionPassed(def, all, every) {
     game.addPoints(def.reward);
     hud.banner('Mission passed!', `${def.name} · +${def.reward} points`, 'good');
     audio.play('pass');
     persist();
-    if (all) setTimeout(() => hud.banner('Emerald Isle is safe!', 'All five missions done. Keep looking for golden idols.', 'good'), 4200);
+    if (every) setTimeout(() => hud.banner('Every mission done!', 'All five islands are safe. Keep looking for golden idols.', 'good'), 4200);
+    else if (all) setTimeout(() => hud.banner('Emerald Isle is safe!', 'All five ranger missions done. Take a boat to the outer islands for more.', 'good'), 4200);
   },
   missionFailed(def, why) { hud.banner('Mission failed', `${why} Go back to the yellow beam to try again.`, 'bad'); audio.play('fail'); persist(); },
   idolFound(n, total) {
@@ -107,8 +110,10 @@ const game = {
   },
 };
 
+let caughtWhy = 'hit', caughtAt = null;
 function caught() {
   caughtT = 2.4;
+  caughtAt = A.isleAt(A.player.x, A.player.z);
   $('#fade').classList.add('on');
   audio.play('fail');
 }
@@ -143,9 +148,9 @@ function updateCamera(dt) {
   // pull the camera in when a hill is in the way
   for (let k = 1; k <= 10; k++) {
     const f = k / 10, x = lerp(_t.x, _w.x, f), y = lerp(_t.y, _w.y, f), z = lerp(_t.z, _w.z, f);
-    if (W.heightAt(x, z) + 0.45 > y) { d = Math.max(1.2, d * (f - 0.1)); at(d); break; }
+    if (W.heightAt(x, z) + 0.45 > y || (k > 1 && W.solidAt(x, y, z))) { d = Math.max(1.2, d * (f - 0.1)); at(d); break; }
   }
-  _w.y = Math.max(_w.y, W.heightAt(_w.x, _w.z) + 0.45, WATER + 0.35);
+  _w.y = Math.max(_w.y, W.heightAt(_w.x, _w.z) + 0.45, WATER + 0.7);   // wave crests reach about 0.5
   camera.position.copy(_w);
   camera.lookAt(_t);
 }
@@ -174,7 +179,7 @@ menu.addEventListener('click', e => {
 function fillTitle() {
   const any = save.done.length || save.idols.length || save.points;
   $('#b-play').textContent = any ? 'Continue' : 'Play';
-  $('#t-progress').textContent = any ? `${save.done.length} of ${MISSIONS.length} missions · ${save.idols.length} of 20 idols · ${save.points} points` : '';
+  $('#t-progress').textContent = any ? `${save.done.length} of ${ALL_MISSIONS.length} missions · ${save.idols.length} of ${M.idols.length} idols · ${save.points} points` : '';
 }
 function fillPause() {
   const next = M.next, act = M.active;
@@ -182,7 +187,10 @@ function fillPause() {
   $('#mlist').innerHTML = MISSIONS.map(m => {
     const done = save.done.includes(m.id), isNext = next && next.id === m.id;
     return `<li class="${done ? 'done' : isNext ? 'next' : 'locked'}"><span>${m.name} <small>· ${done ? 'done' : isNext ? (act ? 'in progress' : 'start ' + m.where) : 'later'}</small></span></li>`;
-  }).join('') + `<li class="${save.idols.length === 20 ? 'done' : ''}"><span>Golden idols <small>· ${save.idols.length} of 20 found</small></span></li>`;
+  }).join('') + ISLE_MISSIONS.map(m => {
+    const done = save.done.includes(m.id), on = act && act.def.id === m.id;
+    return `<li class="${done ? 'done' : 'next'}"><span>${m.name} <small>· ${done ? 'done' : on ? 'in progress' : 'start at ' + m.where}</small></span></li>`;
+  }).join('') + `<li class="${save.idols.length >= M.idols.length ? 'done' : ''}"><span>Golden idols <small>· ${save.idols.length} of ${M.idols.length} found</small></span></li>`;
 }
 function syncSettings() {
   document.querySelectorAll('#s-quality button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.quality)));
@@ -323,19 +331,24 @@ function tick(dt) {
       const was = caughtT;
       caughtT -= dt;
       if (was > 1.2 && caughtT <= 1.2) {
-        M.caught();
-        A.respawnPlayer(W.markers.respawn);
+        M.caught(caughtAt || !['tackle', 'hit', 'ram'].includes(caughtWhy) ? 'You fainted.' : null);
+        A.respawnPlayer(caughtAt ? caughtAt.respawn : W.markers.respawn);
         game.addPoints(-50);
         cam.yaw = A.player.yaw; cam.init = false;
         persist();
       }
-      if (caughtT <= 0) { $('#fade').classList.remove('on'); hud.banner('Caught!', 'The poachers left you at the Ranger Base. −50 points', 'bad'); }
+      if (caughtT <= 0) {
+        $('#fade').classList.remove('on');
+        if (caughtAt) hud.banner('You fainted!', `A ranger carried you back to the ${caughtAt.name} dock. −50 points`, 'bad');
+        else if (caughtWhy === 'tackle' || caughtWhy === 'hit' || caughtWhy === 'ram') hud.banner('Caught!', 'The poachers left you at the Ranger Base. −50 points', 'bad');
+        else hud.banner('You fainted!', 'The rangers carried you back to the Ranger Base. −50 points', 'bad');
+      }
     }
     updateCamera(dt);
     W.update(dt, A.player, camera.position);
     const P = A.player;
     hud.update(dt, hudState(use));
-    audio.update(dt, { vehicle: P.vehicle, swimming: P.swimming, inJungle: W.roadInfo(P.x, P.z).d > 12 });
+    audio.update(dt, { vehicle: P.vehicle, swimming: P.swimming, inJungle: !A.isleAt(P.x, P.z) && W.roadInfo(P.x, P.z).d > 12 });
     // drop to low quality on its own if frames are slow
     if (S.quality === 'high') {
       slow = dt > 0.042 ? slow + dt : Math.max(0, slow - dt * 0.5);

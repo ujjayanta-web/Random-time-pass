@@ -1,4 +1,4 @@
-// The five story missions, the golden idols and everything the player can use with E.
+// The five story missions, one side mission on each outer island, the golden idols and everything the player can use with E.
 import * as THREE from '../lib/three.min.js';
 import { makeMarker, makeRing, makeIdol, makeBird, piece, bakedMesh } from './models.js';
 import { WATER } from './terrain.js';
@@ -12,12 +12,24 @@ export const MISSIONS = [
   { id: 'relic', name: 'The Jade Mask', reward: 400, where: 'Old Temple', blurb: 'Poachers want to sell the temple’s jade mask. Get it first and bring it safely to the Ranger Base.' },
   { id: 'camp', name: 'Shut Down East Camp', reward: 500, where: 'near East Camp', blurb: 'Stop the poachers for good: ram three of their jeeps, then take their logbook back to the Ranger Base.' },
 ];
+// side missions on the outer islands: each starts at its island's dock, any time
+export const ISLE_MISSIONS = [
+  { id: 'samples', isle: 'ember', name: 'Volcano Samples', reward: 350, where: 'Ember Isle dock', blurb: 'Volcano Watch needs three glowing crystals from the crater rim. Keep away from the lava and the steam vents.' },
+  { id: 'salvage', isle: 'coral', name: 'Shipwreck Salvage', reward: 350, where: 'Coral Atoll dock', blurb: 'A storm scattered cargo from the old wreck. Take a boat, pick up all five floating crates and bring them to the dock.' },
+  { id: 'climber', isle: 'frost', name: 'The Lost Climber', reward: 400, where: 'Frost Peak dock', blurb: 'A climber is stuck near the summit. Find them and lead them down to the Mountain Hut.' },
+  { id: 'spores', isle: 'glow', name: 'Glow Spores', reward: 400, where: 'Glowcap Hollow dock', blurb: 'Collect six glowing spores floating over the giant mushrooms. Bounce on the spotted caps to reach the high ones.' },
+];
+export const ALL_MISSIONS = [...MISSIONS, ...ISLE_MISSIONS];
+const CLIMBER_LOOK = { shirt: 0xff7a1a, pants: 0x2a3a5a, hat: 'cap', hatColor: 0x2a6fd6, pack: 0xd8322c, scarf: 0xf2c230, skin: 0xd9a77a, boots: 0x3b2a1e };
 
 export function createMissions(scene, W, A, game) {
   const P = A.player;
   const save = game.save;
   const nextIndex = () => MISSIONS.findIndex(m => !save.done.includes(m.id));
   const startPoints = { supply: W.markers.supply, river: W.markers.dock, birds: W.markers.cages, relic: W.markers.temple, camp: W.markers.camp };
+  const isleOf = k => W.isles.find(s => s.key === k);
+  const isleMarkers = {};
+  for (const def of ISLE_MISSIONS) startPoints[def.id] = isleOf(def.isle).start;
 
   /* ---------- markers in the world ---------- */
   const startMarker = makeMarker(0xffd23f);
@@ -25,6 +37,7 @@ export function createMissions(scene, W, A, game) {
   const goalMarker = makeMarker(0x4fe08a);
   goalMarker.visible = false;
   scene.add(goalMarker);
+  for (const def of ISLE_MISSIONS) { const m = makeMarker(0xffd23f); m.visible = false; scene.add(m); isleMarkers[def.id] = m; }
   function place(m, p, y) {
     m.position.set(p.x, y ?? W.groundAt(p.x, p.z, (p.y ?? W.heightAt(p.x, p.z)) + 1), p.z);
   }
@@ -49,14 +62,46 @@ export function createMissions(scene, W, A, game) {
   carried.position.set(0, 1.05, -0.38);
   P.mesh.add(carried);
 
-  let active = null;
+  let active = null, armed = true;   // after a mission ends, step out of the beam before another can start
   const ui = { title: '', text: '', timer: null, targets: [], count: null };
 
-  function begin(i) {
-    const def = MISSIONS[i];
+  /* ---------- things to pick up on the island missions ---------- */
+  const items = [];
+  function item(mesh, x, y, z, r, dy) {
+    mesh.position.set(x, y, z);
+    scene.add(mesh);
+    const it = { x, y, z, mesh, r, dy, taken: false };
+    items.push(it);
+    return it;
+  }
+  const crystalMesh = () => {
+    const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xff9a3a });
+    for (const [x, z, h, rz] of [[0, 0, 1.5, 0], [0.32, 0.1, 1, 0.4], [-0.28, -0.12, 0.9, -0.45]]) { const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), m); c.scale.set(1, h * 1.6, 1); c.position.set(x, h * 0.42, z); c.rotation.z = rz; g.add(c); }
+    return g;
+  };
+  const cargoMesh = () => {
+    const g = bakedMesh([piece(new THREE.BoxGeometry(1.4, 1.0, 1.4), 0x9a7446, 0, 0, 0), piece(new THREE.BoxGeometry(1.45, 0.14, 1.45), 0x6a4a2a, 0, 0.3, 0), piece(new THREE.BoxGeometry(1.45, 0.14, 1.45), 0x6a4a2a, 0, -0.3, 0), piece(new THREE.CylinderGeometry(0.3, 0.3, 0.5, 8), 0xff6a2a, 0, 0.75, 0)]);
+    return g;
+  };
+  const sporeMesh = () => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 1), new THREE.MeshBasicMaterial({ color: 0xd8fff4 })));
+    g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), new THREE.MeshBasicMaterial({ color: 0x46e8ff, transparent: true, opacity: 0.3, depthWrite: false })));
+    return g;
+  };
+
+  function begin(def) {
+    const i = MISSIONS.indexOf(def);
     active = { def, i, stage: 0, t: 0, timer: null, data: {} };
     game.missionStart(def);
     startMarker.visible = false;
+    for (const k in isleMarkers) isleMarkers[k].visible = false;
+    const D = active.data;
+    if (def.isle) D.isle = isleOf(def.isle);
+    if (def.id === 'samples') { D.got = 0; D.items = D.isle.samples.map(p => item(crystalMesh(), p.x, p.y - 0.1, p.z, 1.9, 2.4)); active.timer = 240; }
+    if (def.id === 'salvage') { D.got = 0; D.items = D.isle.crateSpots.map(p => item(cargoMesh(), p.x, WATER + 0.2, p.z, 4.6, 4)); active.timer = 200; }
+    if (def.id === 'spores') { D.got = 0; D.items = D.isle.sporeSpots.map(p => item(sporeMesh(), p.x, p.y, p.z, 1.9, 1.9)); active.timer = 180; }
+    if (def.id === 'climber') { const c = D.isle.climberSpot; D.npc = A.addFollower(CLIMBER_LOOK, c.x, c.z); }
     if (def.id === 'river') {
       const boat = A.boats.find(b => b.spawn.home === 'dock');
       boat.reserved = true;
@@ -75,9 +120,10 @@ export function createMissions(scene, W, A, game) {
     const def = active.def;
     cleanup(ok);
     active = null;
+    armed = false;
     if (ok) {
       save.done.push(def.id);
-      game.missionPassed(def, nextIndex() < 0);
+      game.missionPassed(def, !def.isle && nextIndex() < 0, ALL_MISSIONS.every(m => save.done.includes(m.id)));
     } else game.missionFailed(def, why);
     refreshStart();
   }
@@ -89,6 +135,9 @@ export function createMissions(scene, W, A, game) {
     carried.clear();
     goalMarker.visible = false;
     if (active.data.boat) active.data.boat.reserved = false;
+    for (const it of items) scene.remove(it.mesh);
+    items.length = 0;
+    if (active.data.npc) A.removeFollower(active.data.npc);
     if (def.id === 'relic' && !ok) { relic.taken = false; relic.mesh.visible = true; }
     if (def.id === 'relic' && ok) showRelicAtBase();
     if (def.id === 'camp') {
@@ -115,6 +164,7 @@ export function createMissions(scene, W, A, game) {
     const i = nextIndex();
     startMarker.visible = i >= 0 && !active;
     if (i >= 0) place(startMarker, startPoints[MISSIONS[i].id]);
+    for (const def of ISLE_MISSIONS) { const m = isleMarkers[def.id]; m.visible = !active && !save.done.includes(def.id); place(m, startPoints[def.id]); }
     // after the camp is shut down for good, its jeeps stay broken
     if (save.done.includes('camp')) for (const v of A.poJeeps) if (v.camp === 'campE') { v.ai = 'disabled'; v.disabledT = 1e9; v.pinned = true; }
     if (save.done.includes('relic') && !relic.shown) showRelicAtBase();
@@ -222,7 +272,68 @@ export function createMissions(scene, W, A, game) {
         if (d2(P, W.markers.baseDrop) < 9) return finish(true);
       }
     }
+    else if (def.isle) { const r = isleStep(a, def, D); if (r) return r; }
     ui.timer = a.timer;
+  }
+  function pickUps(a, D, needBoat) {
+    for (const it of D.items) {
+      if (it.taken) continue;
+      it.mesh.rotation.y = a.t * 1.6 + it.x;
+      if (needBoat) it.mesh.position.y = WATER + 0.25 + W.waveAt(it.x, it.z) * 0.8 + Math.sin(a.t * 2 + it.z) * 0.06;
+      else it.mesh.position.y = it.y + Math.sin(a.t * 2.4 + it.x) * 0.15;
+      if (needBoat && P.vehicle?.kind !== 'boat') continue;
+      if (Math.hypot(it.x - P.x, it.z - P.z) < it.r && Math.abs(P.y + 0.9 - it.mesh.position.y) < it.dy) {
+        it.taken = true; scene.remove(it.mesh); D.got++;
+        game.sfx('pickup');
+        A.fx.emit(it.x, it.mesh.position.y + 0.4, it.z, 18, { color: needBoat ? 0xffd23f : 0xbaffef, speed: 3, up: 3, life: 0.8, grav: 5, spread: 0.5 });
+      }
+    }
+  }
+  function isleStep(a, def, D) {
+    const s = D.isle;
+    if (def.id === 'samples') {
+      pickUps(a, D, false);
+      if (a.stage === 0) {
+        ui.text = 'Collect the glowing crystals on the crater rim.';
+        ui.count = `${D.got}/3`;
+        for (const it of D.items) if (!it.taken) ui.targets.push(it);
+        if (D.got >= 3) { a.stage = 1; a.timer += 30; game.banner('Crystals collected!', 'Take them down to Volcano Watch.'); }
+      } else {
+        ui.text = 'Bring the crystals to Volcano Watch.';
+        ui.targets.push(s.station); setGoal(s.station);
+        if (d2(P, s.station) < 6 && Math.abs(P.y - s.station.y) < 3) return finish(true);
+      }
+    } else if (def.id === 'salvage') {
+      pickUps(a, D, true);
+      if (D.got < D.items.length) {
+        const inBoat = P.vehicle?.kind === 'boat';
+        ui.text = inBoat ? 'Steer over the floating crates to pick them up.' : 'Get in a boat, then pick up the floating crates.';
+        ui.count = `${D.got}/${D.items.length}`;
+        if (!inBoat) { const b = A.boats.filter(v => !v.driver).sort((x, y) => d2(x, P) - d2(y, P))[0]; if (b) ui.targets.push(b); }
+        for (const it of D.items) if (!it.taken) ui.targets.push(it);
+      } else {
+        ui.text = 'Bring the cargo back to the Coral Atoll dock.';
+        ui.targets.push(s.dock); setGoal(s.dock, s.dock.y);
+        if (d2(P, s.dock) < 16) return finish(true);
+      }
+    } else if (def.id === 'climber') {
+      if (!D.npc.following) {
+        ui.text = 'Find the lost climber near the summit.';
+        ui.targets.push(D.npc);
+        if (!P.vehicle && d2(P, D.npc) < 3.4 && Math.abs(P.y - D.npc.y) < 2.5) { D.npc.following = true; game.sfx('hey'); game.banner('You found the climber!', 'Lead them down to the Mountain Hut.'); }
+      } else {
+        ui.text = P.vehicle ? 'Get out and lead the climber to the Mountain Hut.' : 'Lead the climber to the Mountain Hut.';
+        ui.targets.push(s.hut); setGoal(s.hut);
+        if (d2(D.npc, s.hut) < 8 && d2(P, s.hut) < 9) return finish(true);
+      }
+    } else if (def.id === 'spores') {
+      pickUps(a, D, false);
+      ui.text = 'Collect the spores floating over the giant mushrooms.';
+      ui.count = `${D.got}/${D.items.length}`;
+      for (const it of D.items) if (!it.taken) ui.targets.push(it);
+      if (D.got >= D.items.length) return finish(true);
+    }
+    return null;
   }
   function nearestRiverS(x, z) {
     let best = 0, bd = 1e9;
@@ -273,7 +384,7 @@ export function createMissions(scene, W, A, game) {
       }
     }
     // markers bob and glow
-    for (const m of [startMarker, goalMarker]) {
+    for (const m of [startMarker, goalMarker, ...Object.values(isleMarkers)]) {
       if (!m.visible) continue;
       m.userData.arrow.position.y = 4 + Math.sin(t * 3) * 0.4;
       m.userData.arrow.rotation.y = t * 2;
@@ -285,13 +396,16 @@ export function createMissions(scene, W, A, game) {
     else if (!relic.taken) relic.mesh.rotation.y = Math.sin(t) * 0.3 + (relic.mesh.userData.baseYaw ??= relic.mesh.rotation.y);
     if (active) { step(dt); return; }
     ui.title = ''; ui.text = ''; ui.timer = null; ui.targets = []; ui.count = null;
+    // on an outer island, point to its own mission; otherwise to the next ranger mission
+    const here = A.isleAt(P.x, P.z), local = here && ISLE_MISSIONS.find(m => m.isle === here.key && !save.done.includes(m.id));
     const i = nextIndex();
-    if (i >= 0) {
-      const sp = startPoints[MISSIONS[i].id];
-      ui.targets.push(sp);
-      const dy = Math.abs(P.y - (sp.y ?? W.heightAt(sp.x, sp.z)));
-      if (d2(P, sp) < 3.6 && dy < 3 && !game.busy()) begin(i);
-    }
+    if (local) ui.targets.push(startPoints[local.id]);
+    else if (i >= 0) ui.targets.push(startPoints[MISSIONS[i].id]);
+    const inBeam = sp => d2(P, sp) < 3.6 && Math.abs(P.y - (sp.y ?? W.heightAt(sp.x, sp.z))) < 3;
+    if (!armed) { armed = !Object.values(startPoints).some(sp => d2(P, sp) < 6); return; }
+    const near = sp => inBeam(sp) && !game.busy();
+    if (i >= 0 && near(startPoints[MISSIONS[i].id])) begin(MISSIONS[i]);
+    else for (const def of ISLE_MISSIONS) if (!save.done.includes(def.id) && near(startPoints[def.id])) { begin(def); break; }
   }
 
   return {
@@ -299,7 +413,8 @@ export function createMissions(scene, W, A, game) {
     get active() { return active; },
     get next() { const i = nextIndex(); return i >= 0 ? { ...MISSIONS[i], at: startPoints[MISSIONS[i].id] } : null; },
     startPoints,
-    caught() { if (active) finish(false, 'The poachers caught you.'); },
+    caught(why) { if (active) finish(false, why || 'The poachers caught you.'); },
+    isleMissions: ISLE_MISSIONS,
     abandon() { if (active) finish(false, 'Mission abandoned.'); },
     onJeepDisabled(v) { if (active?.def.id === 'camp' && active.stage === 0 && v.camp === 'campE') { active.data.rammed++; game.sfx('ok'); } },
     refresh: refreshStart,

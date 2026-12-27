@@ -1,5 +1,4 @@
 // The on-screen display: points, idols, alert eyes, health, objective, prompts, banners and the maps.
-import { HALF, SIZE } from './terrain.js';
 
 const $ = s => document.querySelector(s);
 
@@ -11,6 +10,9 @@ export function createHud(W) {
     mini: $('#minimap'), big: $('#bigmap'), bigCanvas: $('#bigmap canvas'), touch: $('#touch'),
   };
   const mctx = el.mini.getContext('2d');
+  const MAP = W.MAP, MK = W.MAPPX / MAP.size;   // map pixels per metre
+  let zoom = 'world';
+  $('#bm-zoom')?.addEventListener('click', () => { zoom = zoom === 'world' ? 'near' : 'world'; });
   let bannerT = 0, toastT = 0, lastToast = '', placeT = 0, lastPlace = null, flashT = 0, lastHTML = {};
   const set = (k, html) => { if (lastHTML[k] !== html) { lastHTML[k] = html; el[k].innerHTML = html; } };
 
@@ -58,8 +60,8 @@ export function createHud(W) {
     c.fillStyle = '#1f6f86'; c.fillRect(0, 0, R * 2, R * 2);
     c.translate(R, R);
     c.rotate(th);
-    const k = W.MAPPX / SIZE, s = scale / k;
-    c.drawImage(W.mapCanvas, -(px + HALF) * k * s, -(pz + HALF) * k * s, W.MAPPX * s, W.MAPPX * s);
+    const s = scale / MK;
+    c.drawImage(W.mapCanvas, -(px - MAP.x0) * MK * s, -(pz - MAP.z0) * MK * s, W.MAPPX * s, W.MAPPX * s);
     c.restore();
     c.save();
     c.beginPath(); c.arc(R, R, R - 2, 0, Math.PI * 2); c.clip();
@@ -96,19 +98,37 @@ export function createHud(W) {
     const c = cv.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = '#1f6f86'; c.fillRect(0, 0, size, size);
-    c.drawImage(W.mapCanvas, 0, 0, size, size);
-    const P = (x, z) => [(x + HALF) / SIZE * size, (z + HALF) / SIZE * size];
-    c.font = `600 ${Math.max(11, size / 52)}px Rubik, system-ui, sans-serif`; c.textAlign = 'center';
+    // the whole sea, or a closer look around you
+    const isle = W.isles.find(s => Math.hypot(S.player.x - s.x, S.player.z - s.z) < s.R * 1.5);
+    const span = zoom === 'world' ? MAP.size : isle ? 460 : 960;
+    const cx = zoom === 'world' ? MAP.x0 + MAP.size / 2 : isle ? isle.x : Math.max(MAP.x0 + span / 2, Math.min(MAP.x0 + MAP.size - span / 2, S.player.x * 0.3));
+    const cz = zoom === 'world' ? MAP.z0 + MAP.size / 2 : isle ? isle.z : Math.max(MAP.z0 + span / 2, Math.min(MAP.z0 + MAP.size - span / 2, S.player.z * 0.3));
+    const vx = cx - span / 2, vz = cz - span / 2;
+    c.drawImage(W.mapCanvas, (vx - MAP.x0) * MK, (vz - MAP.z0) * MK, span * MK, span * MK, 0, 0, size, size);
+    const P = (x, z) => [(x - vx) / span * size, (z - vz) / span * size];
+    const label = (text, x, y, fill, px, weight = 600) => {
+      c.font = `${weight} ${px}px Rubik, system-ui, sans-serif`;
+      c.lineWidth = 3.5; c.strokeStyle = 'rgba(20,30,15,.85)'; c.strokeText(text, x, y); c.fillStyle = fill; c.fillText(text, x, y);
+    };
+    const fs = Math.max(11, size / (zoom === 'world' ? 64 : 52));
+    c.textAlign = 'center';
     for (const k in W.SITES) {
       const s = W.SITES[k], [x, y] = P(s.x, s.z);
       c.fillStyle = k === 'base' ? DOT.base : k.startsWith('camp') ? '#e24a3b' : '#f4e3b0';
-      c.beginPath(); c.arc(x, y, 5, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#1b2414'; c.lineWidth = 1.5; c.stroke();
-      c.lineWidth = 3.5; c.strokeStyle = 'rgba(20,30,15,.85)'; c.strokeText(s.name, x, y - 10); c.fillStyle = '#fff'; c.fillText(s.name, x, y - 10);
+      c.beginPath(); c.arc(x, y, zoom === 'world' ? 3.5 : 5, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#1b2414'; c.lineWidth = 1.5; c.stroke();
+      if (zoom !== 'world' || k === 'base') label(s.name, x, y - 9, '#fff', fs);
     }
-    {
-      const [x, y] = P(W.LAKE.x, W.LAKE.z);
-      c.lineWidth = 3.5; c.strokeStyle = 'rgba(20,30,15,.7)'; c.strokeText(W.LAKE.name, x, y + 4); c.fillStyle = '#d8f4ff'; c.fillText(W.LAKE.name, x, y + 4);
+    { const [x, y] = P(W.LAKE.x, W.LAKE.z); if (zoom !== 'world') label(W.LAKE.name, x, y + 4, '#d8f4ff', fs); }
+    for (const s of W.isles) {
+      const [x, y] = P(s.x, s.z);
+      if (zoom === 'world') label(s.name, x, y + s.R / span * size + fs + 4, '#ffe9a8', fs * 1.25, 700);
+      else for (const p of s.places.slice(1)) { const [a, b] = P(p.x, p.z); c.fillStyle = '#f4e3b0'; c.beginPath(); c.arc(a, b, 4, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#1b2414'; c.lineWidth = 1.5; c.stroke(); label(p.name, a, b - 9, '#fff', fs); }
     }
+    if (zoom === 'world') { const [x, y] = P(0, 0); label('Emerald Isle', x, y + 440 / span * size + fs + 2, '#ffe9a8', fs * 1.25, 700); }
+    const h2 = el.big.querySelector('h2'), title = zoom === 'world' ? 'Emerald Sea' : isle ? isle.name : 'Emerald Isle';
+    if (h2.textContent !== title) h2.textContent = title;
+    const zb = $('#bm-zoom'); if (zb) { const t = zoom === 'world' ? 'Zoom in' : 'Whole sea'; if (zb.textContent !== t) zb.textContent = t; }
+    for (const v of S.boats) if (!v.driver) { const [x, y] = P(v.x, v.z); c.fillStyle = DOT.boat; c.fillRect(x - 3, y - 3, 6, 6); c.strokeStyle = '#1b2414'; c.lineWidth = 1; c.strokeRect(x - 3, y - 3, 6, 6); }
     for (const t of S.targets) { const [x, y] = P(t.x, t.z); c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fillStyle = S.mission ? DOT.goal : DOT.start; c.fill(); c.lineWidth = 2; c.strokeStyle = '#1b2414'; c.stroke(); }
     for (const v of S.poJeeps) if (v.ai === 'chase') { const [x, y] = P(v.x, v.z); c.beginPath(); c.arc(x, y, 4.5, 0, Math.PI * 2); c.fillStyle = DOT.poacher; c.fill(); }
     const [x, y] = P(S.player.x, S.player.z);
@@ -148,9 +168,11 @@ export function createHud(W) {
       set('speed', v ? `${Math.round(Math.abs(v.speed) * 3.6)}<small> km/h</small>` : '');
       el.speed.classList.toggle('on', !!v);
       // place names
-      let here = null;
+      let here = null, hr = 1e9;
       for (const k in W.SITES) { const s = W.SITES[k]; if (Math.hypot(S.player.x - s.x, S.player.z - s.z) < s.r) here = s.name; }
       if (Math.hypot(S.player.x - W.LAKE.x, S.player.z - W.LAKE.z) < W.LAKE.r) here = W.LAKE.name;
+      // on the outer islands, the smallest named place you are in
+      for (const p of W.places) if (p.r < hr && Math.hypot(S.player.x - p.x, S.player.z - p.z) < p.r) { here = p.name; hr = p.r; }
       if (here && here !== lastPlace) { el.place.textContent = here; el.place.classList.add('on'); placeT = 3; }
       lastPlace = here;
       if ((placeT -= dt) <= 0) el.place.classList.remove('on');
