@@ -383,7 +383,7 @@ const Arcade = (() => {
     if (wl) {
       let w = null;
       try { w = JSON.parse(localStorage.getItem('emerald-wilds-v1')); } catch (err) { w = null; }
-      wl.textContent = w && Array.isArray(w.done) && (w.done.length || (w.idols || []).length) ? `${w.done.length} of 9 missions · ${(w.idols || []).length} of 40 idols` : '';
+      wl.textContent = w && Array.isArray(w.done) && (w.done.length || (w.idols || []).length) ? `${w.done.length} of 13 missions · ${(w.idols || []).length} of 40 idols` : '';
     }
 
     const last = games.find(g => g.id === data.last);

@@ -114,6 +114,13 @@ export function buildIsle(I, K) {
   SOFT ||= softTexture();
   const W = (u, v) => ({ x: I.x + u, z: I.z + v });
   const ground = (x, z) => heightAt(x, z);
+  const slope = (x, z) => Math.hypot(ground(x + 1.5, z) - ground(x - 1.5, z), ground(x, z + 1.5) - ground(x, z - 1.5)) / 3;
+  // the gentlest ground within a few metres of a point
+  const gentle = (x, z, rad = 6) => {
+    let best = { x, z, s: slope(x, z) };
+    for (let a = 0; a < TAU; a += TAU / 8) for (let r = 2; r <= rad; r += 2) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, sl = slope(px, pz); if (sl < best.s - 0.02) best = { x: px, z: pz, s: sl }; }
+    return { x: best.x, z: best.z, y: ground(best.x, best.z) };
+  };
   const isle = { key: I.key, name: I.name, x: I.x, z: I.z, R: I.R, places: [], idolSpots: [], hazards: [], pads: [], updates: [], residents: [] };
   const resident = (x, z, look, roam = 3) => isle.residents.push({ x, z, look: { pack: null, scarf: null, boots: 0x3b2a1e, ...look }, roam });
   const avoid = (x, z, r) => K.avoid.push({ x, z, r });
@@ -157,17 +164,23 @@ export function buildIsle(I, K) {
       scene.add(s);
       smoke.push(s);
     }
+    // isle.erupt goes from 0 to 1 while the volcano erupts: thicker, darker smoke that rises faster
+    isle.erupt = 0;
+    const calm = new THREE.Color(0x8d8680), angry = new THREE.Color(0x3a3230);
     isle.updates.push((dt, t) => {
-      lavaMat.color.setScalar(0.85 + Math.sin(t * 1.7) * 0.1 + Math.sin(t * 4.3) * 0.05);
+      const e = isle.erupt;
+      lavaMat.color.setScalar(0.85 + Math.sin(t * (1.7 + e * 6)) * 0.1 + Math.sin(t * 4.3) * 0.05 + e * 0.1);
       lava.rotation.y = t * 0.03;
       for (const s of smoke) {
-        s.userData.t = (s.userData.t + dt) % 9;
+        s.userData.t = (s.userData.t + dt * (1 + e * 1.6)) % 9;
         const k = s.userData.t / 9;
         s.position.set(cx + Math.sin(k * 5 + s.id) * 4 + k * 18, 56 + k * 70, cz + Math.cos(k * 4 + s.id) * 4 - k * 6);
-        s.scale.setScalar(8 + k * 26);
-        s.material.opacity = Math.min(1, k * 8) * (1 - k) * 0.55;
+        s.scale.setScalar((8 + k * 26) * (1 + e * 0.7));
+        s.material.color.copy(calm).lerp(angry, e);
+        s.material.opacity = Math.min(1, k * 8) * (1 - k) * (0.55 + e * 0.4);
       }
     });
+    isle.crater = { x: cx, y: 54, z: cz };
     // the Volcano Watch station
     const st = I.sites.station, sy = st.y, syaw = Math.atan2(-st.u, -st.v);
     box(st.x, sy - 0.4, st.z, 6, 3.4, 4.6, 0xb8b2a6, syaw);
@@ -183,6 +196,10 @@ export function buildIsle(I, K) {
     resident(st.x + sf.x * 5 + sf.z * 3, st.z + sf.z * 5 - sf.x * 3, { shirt: 0xf2f0e6, pants: 0x3a3a46, hat: 'cap', hatColor: 0xff7a1a, skin: 0x8d5a3a }, 2.5);
     isle.places.push({ x: st.x, z: st.z, r: 14, name: 'Volcano Watch' });
     avoid(st.x, st.z, 16);
+    // for Eruption!: a beam in front of the station, two seismic sensors on the lower slopes, open water to escape to
+    isle.start2 = { x: st.x + sf.x * 9 - sf.z * 5, z: st.z + sf.z * 9 + sf.x * 5 };
+    isle.sensors = [2.0, 4.0].map(a => gentle(cx + Math.cos(a) * 80, cz + Math.sin(a) * 80));
+    isle.escape = { x: I.x + dx * 300, z: I.z + dz * 300 };
     // stone cairns guide the way up
     const cairn = (x, y, z) => { for (let k = 0; k < 3; k++) add(new Dodeca(0.55 - k * 0.14, 0), k % 2 ? 0x5a534c : 0x4a4440, x, y + 0.3 + k * 0.62, z, 0, k, 0); cols.circle(x, z, 0.5, y - 1, y + 1.8); };
     trail(isle.start, isle.station, 22, cairn);
@@ -290,6 +307,17 @@ export function buildIsle(I, K) {
       cols.box(p.x, p.z, 1.3, 1.3, 0, y + 1.4, y + 3.3);
       avoid(p.x, p.z, 4);
     }
+    // for the Atoll Regatta: a start line out past the end of the dock, and a course of rings round the reef in deep water
+    const a0 = Math.atan2(dz, dx);
+    isle.start2 = { ...W(Math.cos(a0) * 184 - Math.sin(a0) * 7, Math.sin(a0) * 184 + Math.cos(a0) * 7), water: true, r: 7 };
+    isle.course = [];
+    for (let k = 1; k <= 10; k++) {
+      const a = a0 + k / 10 * TAU;
+      let r = 174;
+      while (r < 214 && -ground(I.x + Math.cos(a) * r, I.z + Math.sin(a) * r) < 5) r += 2;
+      isle.course.push(W(Math.cos(a) * r, Math.sin(a) * r));
+    }
+    isle.keeperLook = { shirt: 0x2a4f8a, pants: 0xe8e0c8, hat: 'cap', hatColor: 0xf6f2ea, skin: 0xd9a77a, pack: null, scarf: null };
     // the sand bar in the lagoon
     isle.idolSpots.push({ x: I.x + 1.5, z: I.z - 1 });
     isle.places.push({ x: I.x, z: I.z, r: 70, name: 'The Lagoon' });
@@ -335,6 +363,17 @@ export function buildIsle(I, K) {
     ice.position.set(pw.x, I.pond.y + 0.04, pw.z);
     scene.add(ice);
     isle.ice = { x: pw.x, z: pw.z, r: I.pond.r, y: I.pond.y };
+    // for Cold Snap: a beam at the hut, firewood all round the mountain, and stone fire pits to warm up at
+    isle.start2 = { x: hut.x + hf.x * 9.5, z: hut.z + hf.z * 9.5 };
+    isle.wood = [[20, 128], [100, 58], [22, 66], [-8, 34], [-40, 110]].map(([u, v]) => gentle(I.x + u, I.z + v, 4));
+    isle.fires = [I.sites.fire1, { u: 66, v: 92 }, { u: -54, v: 96 }].map(f => {
+      const p = f.y != null ? { x: f.x, z: f.z, y: f.y } : gentle(I.x + f.u, I.z + f.v, 4);
+      for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; add(new Dodeca(0.32, 0), 0x6b7079, p.x + Math.cos(a) * 0.95, p.y + 0.12, p.z + Math.sin(a) * 0.95, 0, k, 0); }
+      for (const a of [0.3, 1.9, 3.5]) add(new Cyl(0.13, 0.13, 1.3, 5), 0x5a3e2a, p.x, p.y + 0.22, p.z, 0, a, Math.PI / 2);
+      cols.circle(p.x, p.z, 0.9, p.y - 1, p.y + 0.35);
+      avoid(p.x, p.z, 3);
+      return p;
+    });
     isle.places.push({ x: pw.x, z: pw.z, r: I.pond.r + 3, name: 'Frozen Pond' });
     isle.idolSpots.push({ x: pw.x + 2, z: pw.z - 3 });
     avoid(pw.x, pw.z, I.pond.r + 1);
@@ -397,6 +436,13 @@ export function buildIsle(I, K) {
     cols.circle(mh.x, mh.z, 3.1, my - 1, my + 5.6);
     avoid(mh.x, mh.z, 7.5);
     isle.places.push({ x: mh.x, z: mh.z, r: 10, name: 'Spore Keeper’s House' });
+    // for Catch the Wisp: a beam by the house, and open ground for the wisp to rest on
+    isle.start2 = { x: mh.x + mf.x * 9 - mf.z * 4, z: mh.z + mf.z * 9 + mf.x * 4 };
+    isle.wispSpots = [];
+    for (let a = 0; a < TAU; a += 0.5) for (const r of [35, 60, 85, 105]) {
+      const x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r;
+      if (ground(x, z) > 2 && slope(x, z) < 0.5 && !K.avoid.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 2)) isle.wispSpots.push({ x, z });
+    }
     resident(mh.x + mf.x * 5, mh.z + mf.z * 5, { shirt: 0x6a4fa0, pants: 0x2f6b66, hat: 'safari', hatColor: 0xff4fd8, skin: 0xb97f52 }, 4);
     // glowing spores drifting over the hollow
     const NS = 160, sp = new Float32Array(NS * 3), base = [];

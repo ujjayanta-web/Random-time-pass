@@ -82,8 +82,9 @@ const game = {
   addPoints(n) { save.points = Math.max(0, save.points + n); },
   onHurt(amount, why) {
     hud.flash();
-    audio.play(why === 'lava' || why === 'steam' ? 'sizzle' : 'hurt');
+    audio.play(why === 'lava' || why === 'steam' || why === 'bomb' ? 'sizzle' : 'hurt');
     if (why === 'lava') hud.toast('Too hot! Stay out of the lava.');
+    else if (why === 'bomb' && A.player.health > 0) hud.toast('Hit by a lava rock! Watch for the red circles.');
     else if (why === 'steam' && A.player.health > 0) hud.toast('Steam vent! Wait for it to calm down.');
     if (A.player.health <= 0 && caughtT <= 0) { caughtWhy = why; caught(); }
   },
@@ -100,8 +101,10 @@ const game = {
     hud.banner('Mission passed!', `${def.name} · +${def.reward} points`, 'good');
     audio.play('pass');
     persist();
+    const opened = ISLE_MISSIONS.find(m => m.after === def.id);
     if (every) setTimeout(() => hud.banner('Every mission done!', 'All five islands are safe. Keep looking for golden idols.', 'good'), 4200);
     else if (all) setTimeout(() => hud.banner('Emerald Isle is safe!', 'All five ranger missions done. Take a boat to the outer islands for more.', 'good'), 4200);
+    else if (opened) setTimeout(() => hud.banner('New mission open', `${opened.name} · start at ${opened.where}`, 'good'), 4200);
   },
   missionFailed(def, why) { hud.banner('Mission failed', `${why} Go back to the yellow beam to try again.`, 'bad'); audio.play('fail'); persist(); },
   idolFound(n, total) {
@@ -165,6 +168,7 @@ function showPanel(id, push = true) {
   document.querySelectorAll('#menu .panel').forEach(p => { p.hidden = p.id !== id; });
   if (push) panelStack.push(id);
   menu.classList.toggle('clear', id === 'p-title');
+  menu.scrollTop = 0;
   const first = $(`#${id} .btn, #${id} button`);
   if (first && !input.isTouch) first.focus({ preventScroll: true });
   if (id === 'p-set') syncSettings();
@@ -189,10 +193,12 @@ function fillPause() {
   $('#b-abandon').hidden = !act;
   $('#mlist').innerHTML = MISSIONS.map(m => {
     const done = save.done.includes(m.id), isNext = next && next.id === m.id;
-    return `<li class="${done ? 'done' : isNext ? 'next' : 'locked'}"><span>${m.name} <small>· ${done ? 'done' : isNext ? (act ? 'in progress' : 'start ' + m.where) : 'later'}</small></span></li>`;
+    const on = act && act.def.id === m.id;
+    return `<li class="${done ? 'done' : isNext ? 'next' : 'locked'}"><span>${m.name} <small>· ${done ? 'done' : on ? 'in progress' : isNext ? 'start ' + m.where : 'later'}</small></span></li>`;
   }).join('') + ISLE_MISSIONS.map(m => {
-    const done = save.done.includes(m.id), on = act && act.def.id === m.id;
-    return `<li class="${done ? 'done' : 'next'}"><span>${m.name} <small>· ${done ? 'done' : on ? 'in progress' : 'start at ' + m.where}</small></span></li>`;
+    const done = save.done.includes(m.id), on = act && act.def.id === m.id, first = m.after && ISLE_MISSIONS.find(o => o.id === m.after);
+    const locked = first && !save.done.includes(first.id);
+    return `<li class="${done ? 'done' : locked ? 'locked' : 'next'}"><span>${m.name} <small>· ${done ? 'done' : on ? 'in progress' : locked ? 'after ' + first.name : 'start at ' + m.where}</small></span></li>`;
   }).join('') + `<li class="${save.idols.length >= M.idols.length ? 'done' : ''}"><span>Golden idols <small>· ${save.idols.length} of ${M.idols.length} found</small></span></li>`;
 }
 function syncSettings() {
@@ -303,7 +309,7 @@ async function start() {
   camera.lookAt(-250, 15, 205);
   W.update(0.016, { x: -250, y: 15, z: 205 }, camera.position);
   renderer.compile(scene, camera);
-  window.__jungle = { W, A, M, game, cam, input, camera, renderer, save, tick: dt => tick(dt), render: () => renderer.render(scene, camera), get state() { return state; } };
+  window.__jungle = { W, A, M, game, cam, input, camera, renderer, scene, save, tick: dt => tick(dt), render: () => renderer.render(scene, camera), get state() { return state; } };
   toTitle();
   requestAnimationFrame(frame);
 }

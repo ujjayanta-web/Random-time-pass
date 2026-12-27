@@ -79,6 +79,10 @@ export function createAudio() {
     horn: () => { tone(330, 330, 0.35, { type: 'square', gain: 0.06 }); tone(415, 415, 0.35, { type: 'square', gain: 0.05 }); },
     bounce: () => { tone(220, 880, 0.22, { type: 'sine', gain: 0.12 }); tone(440, 1320, 0.18, { type: 'triangle', gain: 0.05, delay: 0.04 }); },
     sizzle: () => noise(0.5, { gain: 0.25, freq: 3000, sweep: 900, q: 0.6 }),
+    boom: () => { noise(0.7, { gain: 0.45, freq: 260, q: 0.6, type: 'lowpass', sweep: 60 }); tone(90, 40, 0.5, { type: 'sine', gain: 0.18 }); },
+    beep: () => tone(660, 660, 0.14, { type: 'square', gain: 0.07 }),
+    go: () => { tone(990, 990, 0.32, { type: 'square', gain: 0.08 }); tone(1320, 1320, 0.32, { type: 'triangle', gain: 0.05 }); },
+    whoosh: () => noise(0.35, { gain: 0.18, freq: 900, sweep: 1600, q: 0.7 }),
   };
 
   return {

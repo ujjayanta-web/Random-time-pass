@@ -15,7 +15,7 @@ export const ISLANDS = [
   { key: 'coral', name: 'Coral Atoll', x: 0, z: 780, R: 150, seed: 433, look: 'atoll',
     sites: {} },
   { key: 'frost', name: 'Frost Peak', x: 0, z: -780, R: 160, seed: 587, look: 'mountain',
-    sites: { hut: { u: 22, v: 100, r: 9, b: 12, name: 'Mountain Hut' }, summit: { u: 0, v: 0, r: 7, b: 10, name: 'The Summit' } },
+    sites: { hut: { u: 22, v: 100, r: 9, b: 12, name: 'Mountain Hut' }, summit: { u: 0, v: 0, r: 7, b: 10, name: 'The Summit' }, fire1: { u: 12, v: 55, r: 5, b: 6, name: 'Trail Fire' } },
     trails: [[[4, 200], [22, 100], [0, 0]]] },
   { key: 'glow', name: 'Glowcap Hollow', x: -770, z: 0, R: 155, seed: 719, look: 'fungi',
     sites: { circle: { u: 0, v: 0, r: 0, b: 0, name: 'Stone Circle' } } },

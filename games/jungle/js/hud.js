@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s);
 export function createHud(W) {
   const el = {
     hud: $('#hud'), pts: $('#h-pts'), idols: $('#h-idols'), alert: $('#h-alert'), hp: $('#h-hp'), hpWrap: $('#h-hpw'),
-    obj: $('#h-obj'), title: $('#h-title'), text: $('#h-text'), timer: $('#h-timer'), count: $('#h-count'),
+    obj: $('#h-obj'), title: $('#h-title'), text: $('#h-text'), timer: $('#h-timer'), count: $('#h-count'), meter: $('#h-meter'),
     prompt: $('#h-prompt'), banner: $('#h-banner'), toast: $('#h-toast'), place: $('#h-place'), speed: $('#h-speed'), flash: $('#h-flash'),
     mini: $('#minimap'), big: $('#bigmap'), bigCanvas: $('#bigmap canvas'), touch: $('#touch'),
   };
@@ -160,6 +160,16 @@ export function createHud(W) {
         set('text', (S.ui.text || '') + (S.ui.count ? ` <b>${S.ui.count}</b>` : ''));
         if (S.ui.timer != null) { const t = Math.max(0, S.ui.timer); set('timer', `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`); el.timer.classList.toggle('low', t < 10); }
         else set('timer', '');
+        // a bar for things like warmth: { label, v from 0 to 1, color }
+        const m = S.ui.meter;
+        el.meter.hidden = !m;
+        if (m) {
+          el.meter.firstChild.textContent = m.label;
+          const bar = el.meter.querySelector('i');
+          bar.style.width = Math.round(Math.max(0, Math.min(1, m.v)) * 100) + '%';
+          bar.style.background = m.color || '';
+          el.meter.classList.toggle('low', !!m.low);
+        }
       } else el.obj.classList.remove('on');
       // prompt
       set('prompt', S.prompt ? `<kbd>${S.touch ? '✋' : 'E'}</kbd> ${S.prompt}` : '');

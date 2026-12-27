@@ -103,10 +103,12 @@ An original 3D open-world jungle game seen from behind the explorer. Walk, run, 
 Emerald Isle (a ranger base, a riverside village, a river gorge with a bridge, a lake, an old temple and two poacher
 camps). Five story missions start at yellow beams: Supply Run, River Patrol, Free the Birds, The Jade Mask and Shut Down
 East Camp. Poachers raise an alert of up to three eyes and chase you in jeeps and on foot; ram their jeeps to stop them.
-Four piers on Emerald Isle have boats to four outer islands, each with its own side mission: Ember Isle (a volcano with
-lava, steam vents and Volcano Watch; Volcano Samples), Coral Atoll (a lagoon, a lighthouse and a shipwreck; Shipwreck
-Salvage), Frost Peak (a snowy mountain, a frozen pond and a hut; The Lost Climber) and Glowcap Hollow (giant glowing
-mushrooms with springy caps and a stone circle; Glow Spores). Forty golden idols are hidden across the five islands. Keyboard and mouse (WASD, Shift, Space, E, M, Esc) or touch
+Four piers on Emerald Isle have boats to four outer islands, each with two side missions (the second opens once the
+first is done): Ember Isle (a volcano with lava, steam vents and Volcano Watch; Volcano Samples, then Eruption!, a run
+for the boats through falling lava rocks), Coral Atoll (a lagoon, a lighthouse and a shipwreck; Shipwreck Salvage, then
+Atoll Regatta, a boat race against the lighthouse keeper), Frost Peak (a snowy mountain, a frozen pond and a hut; The
+Lost Climber, then Cold Snap, a blizzard with a warmth meter and campfires) and Glowcap Hollow (giant glowing mushrooms
+with springy caps and a stone circle; Glow Spores, then Catch the Wisp, a chase after a fleeing light). Forty golden idols are hidden across the five islands. Keyboard and mouse (WASD, Shift, Space, E, M, Esc) or touch
 (left side moves, right side looks, buttons for use, jump and run). Progress and settings are saved in the browser
 under `emerald-wilds-v1`.
 
@@ -122,7 +124,7 @@ games/jungle/js/islands.js   height maps of the four outer islands
 games/jungle/js/isles.js     the outer islands' colours, plants, buildings, hazards and moving parts
 games/jungle/js/models.js    low-poly people, jeep, boat, animals and props made from simple shapes
 games/jungle/js/actors.js    the player, vehicle physics, poacher AI, alert level, villagers and animals
-games/jungle/js/missions.js  the five story missions, four island missions, idols and things to use with E
+games/jungle/js/missions.js  the five story missions, eight island missions, idols and things to use with E
 games/jungle/js/hud.js       on-screen display, minimap and big map
 games/jungle/js/input.js     keyboard, mouse look and touch controls
 games/jungle/js/audio.js     sound made with WebAudio
