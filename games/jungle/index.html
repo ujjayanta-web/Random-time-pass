@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Emerald Wilds · a 3D jungle island adventure</title>
 <meta name="description" content="Explore five islands in 3D: drive jeeps, sail boats to a volcano, a coral atoll, a snowy peak and a glowing mushroom hollow, take on nine missions and hunt for forty golden idols. Free, in your browser, no install.">
 <link rel="canonical" href="https://ujjayanta-web.github.io/Random-time-pass/games/jungle/">
@@ -16,26 +16,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="jungle.css?v=2">
+<link rel="stylesheet" href="jungle.css?v=3">
 <!-- the version stamp makes browsers fetch all the game files fresh together after an update -->
 <script type="importmap">
 { "imports": {
-  "./js/actors.js": "./js/actors.js?v=2",
-  "./js/audio.js": "./js/audio.js?v=2",
-  "./js/hud.js": "./js/hud.js?v=2",
-  "./js/input.js": "./js/input.js?v=2",
-  "./js/islands.js": "./js/islands.js?v=2",
-  "./js/isles.js": "./js/isles.js?v=2",
-  "./js/main.js": "./js/main.js?v=2",
-  "./js/missions.js": "./js/missions.js?v=2",
-  "./js/models.js": "./js/models.js?v=2",
-  "./js/noise.js": "./js/noise.js?v=2",
-  "./js/terrain.js": "./js/terrain.js?v=2",
-  "./js/world.js": "./js/world.js?v=2"
+  "./js/actors.js": "./js/actors.js?v=3",
+  "./js/audio.js": "./js/audio.js?v=3",
+  "./js/hud.js": "./js/hud.js?v=3",
+  "./js/input.js": "./js/input.js?v=3",
+  "./js/islands.js": "./js/islands.js?v=3",
+  "./js/isles.js": "./js/isles.js?v=3",
+  "./js/main.js": "./js/main.js?v=3",
+  "./js/missions.js": "./js/missions.js?v=3",
+  "./js/models.js": "./js/models.js?v=3",
+  "./js/noise.js": "./js/noise.js?v=3",
+  "./js/terrain.js": "./js/terrain.js?v=3",
+  "./js/world.js": "./js/world.js?v=3"
 } }
 </script>
 <link rel="modulepreload" href="lib/three.min.js">
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/main.js?v=3"></script>
 </head>
 <body>
 <canvas id="view" aria-label="Emerald Wilds game view"></canvas>
@@ -154,6 +154,12 @@
       <div class="row"><span>Progress</span><button type="button" class="btn line small" id="s-reset">Start over</button></div>
     </div>
     <div class="btns"><button type="button" class="btn" data-back>Back</button></div>
+  </div>
+
+  <div class="panel" id="p-lost" hidden>
+    <h2>The graphics stopped</h2>
+    <p>Your phone paused the 3D graphics, usually to free up memory. Your progress is saved.</p>
+    <div class="btns"><button type="button" class="btn big" id="b-reload">Reload the game</button></div>
   </div>
 
   <div class="panel" id="p-error" hidden>

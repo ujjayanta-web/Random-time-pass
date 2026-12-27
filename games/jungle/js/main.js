@@ -62,6 +62,9 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
+// phones report the new size a moment after they turn
+addEventListener('orientationchange', () => setTimeout(resize, 300));
+window.visualViewport?.addEventListener('resize', resize);
 
 const audio = createAudio();
 audio.setEnabled(S.sound);
@@ -313,14 +316,35 @@ function hudState(use) {
 }
 addEventListener('pagehide', persist);
 
-let last = performance.now(), slow = 0;
+let last = performance.now(), slow = 0, lastErr = '';
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
-  tick(dt);
-  renderer.render(scene, camera);
+  // one bad frame must not freeze the picture or the controls: carry on, and report each new problem once
+  try { tick(dt); } catch (err) { input.endFrame(); report(err); }
+  try { renderer.render(scene, camera); } catch (err) { report(err); }
 }
+function report(err) {
+  const k = String(err?.stack || err);
+  if (k !== lastErr) { lastErr = k; console.error(err); }
+}
+
+/* ---------- if the phone takes the 3D graphics away ---------- */
+let lostTimer = 0;
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault();   // ask for them back
+  pause();
+  persist();
+  clearTimeout(lostTimer);
+  lostTimer = setTimeout(() => { menu.classList.remove('off'); panelStack = []; showPanel('p-lost'); }, 2500);
+});
+canvas.addEventListener('webglcontextrestored', () => {
+  clearTimeout(lostTimer);
+  applyQuality();
+  if (!$('#p-lost').hidden) { panelStack = []; showPanel(state === 'title' ? 'p-title' : 'p-pause'); }
+});
+$('#b-reload').addEventListener('click', () => { persist(); location.reload(); });
 function tick(dt) {
   if (state === 'play') {
     t += dt;

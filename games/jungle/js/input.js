@@ -23,7 +23,8 @@ export function createInput(root, canvas) {
     press(n);
   });
   addEventListener('keyup', e => { const n = KEYS[e.code]; if (n) release(n); });
-  addEventListener('blur', () => { down.clear(); touch.active = false; touch.mx = touch.my = touch.mag = 0; });
+  addEventListener('blur', () => { down.clear(); resetTouch(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { down.clear(); resetTouch(); } });
 
   // mouse look: pointer lock when allowed, otherwise drag with the button held
   let dragging = false;
@@ -43,10 +44,11 @@ export function createInput(root, canvas) {
     if (was && !locked && onUnlock) onUnlock();
   });
 
-  // touch: a stick on the left half, look on the right half, plus buttons
+  // touch: a stick on the left side, look on the right side, plus buttons
   const ui = root.querySelector('#touch');
   const stick = ui.querySelector('.stick'), knob = ui.querySelector('.knob');
   let stickId = null, lookId = null, sx = 0, sy = 0, lx = 0, ly = 0;
+  const held = new Map();   // finger (pointer id) -> the button it is holding
   const R = 52;
   function stickMove(x, y) {
     let dx = x - sx, dy = y - sy;
@@ -55,28 +57,45 @@ export function createInput(root, canvas) {
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
     touch.mx = dx / R; touch.my = -dy / R; touch.mag = Math.min(1, d / R);
   }
+  function stickEnd() {
+    stickId = null; stick.classList.remove('on'); knob.style.transform = '';
+    touch.mx = touch.my = touch.mag = 0; touch.active = false;
+  }
+  function buttonUp(id) {
+    const b = held.get(id);
+    if (!b) return;
+    held.delete(id);
+    if (![...held.values()].includes(b)) { b.classList.remove('down'); release(b.dataset.k); }
+  }
+  // forget every finger: the phone can take touches away (a notification, switching apps, a system swipe)
+  // without the lift ever reaching the page, and a finger the game still thinks is down blocks the controls
+  function resetTouch() {
+    stickEnd(); lookId = null;
+    for (const id of [...held.keys()]) buttonUp(id);
+  }
+  const capture = (el, id) => { try { el.setPointerCapture(id); } catch { /* the pointer is already gone */ } };
   ui.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && !isTouch) return;
+    e.preventDefault();
     const b = e.target.closest('[data-k]');
     if (b) {
-      e.preventDefault();
-      b.setPointerCapture?.(e.pointerId);
+      capture(b, e.pointerId);
+      held.set(e.pointerId, b);
       b.classList.add('down');
       press(b.dataset.k);
       navigator.vibrate?.(6);
-      const up = () => { b.classList.remove('down'); release(b.dataset.k); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); };
-      b.addEventListener('pointerup', up);
-      b.addEventListener('pointercancel', up);
       return;
     }
-    if (e.clientX < innerWidth * 0.45 && stickId === null) {
+    // a new thumb on the left always takes the stick, and one on the right always takes the camera,
+    // even if the game missed the lift of the finger that had it before
+    if (e.clientX < innerWidth * 0.45) {
       stickId = e.pointerId; sx = e.clientX; sy = e.clientY;
       stick.style.left = sx + 'px'; stick.style.top = sy + 'px';
       stick.classList.add('on');
       stickMove(sx, sy);
       touch.active = true;
-    } else if (lookId === null) { lookId = e.pointerId; lx = e.clientX; ly = e.clientY; }
-    ui.setPointerCapture?.(e.pointerId);
+    } else { lookId = e.pointerId; lx = e.clientX; ly = e.clientY; }
+    capture(ui, e.pointerId);
   });
   ui.addEventListener('pointermove', e => {
     if (e.pointerId === stickId) stickMove(e.clientX, e.clientY);
@@ -87,11 +106,34 @@ export function createInput(root, canvas) {
     }
   });
   const end = e => {
-    if (e.pointerId === stickId) { stickId = null; stick.classList.remove('on'); knob.style.transform = ''; touch.mx = touch.my = touch.mag = 0; touch.active = false; }
+    if (e.pointerId === stickId) stickEnd();
     if (e.pointerId === lookId) lookId = null;
+    buttonUp(e.pointerId);
   };
   ui.addEventListener('pointerup', end);
   ui.addEventListener('pointercancel', end);
+  // losing the capture (the touch layer hidden, the browser taking over) also ends that finger
+  ui.addEventListener('lostpointercapture', e => { if (e.target === ui || held.get(e.pointerId) === e.target) end(e); });
+  // when no finger is left on the screen, nothing can still be held
+  const noFingers = e => { if (!e.touches || e.touches.length === 0) resetTouch(); };
+  document.addEventListener('touchend', noFingers);
+  document.addEventListener('touchcancel', noFingers);
+
+  // keep the browser from zooming the page: two thumbs on the controls look like a pinch to it, and a page
+  // zoomed in a menu could not be zoomed back out once the game's touch layer covers the screen
+  for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => {
+    // one finger may still scroll a menu; anything else is the game's
+    if (e.touches.length > 1 || !e.target.closest?.('#menu')) e.preventDefault();
+  }, { passive: false });
+  let lastTap = 0;
+  document.addEventListener('touchend', e => {
+    // a quick second tap would zoom on some phones; let buttons and links still take it as a tap
+    const now = performance.now();
+    if (now - lastTap < 320 && e.touches.length === 0 && !e.target.closest?.('button, a, input, label')) e.preventDefault();
+    lastTap = now;
+  }, { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault());
 
   return {
     isTouch,
@@ -99,6 +141,7 @@ export function createInput(root, canvas) {
     set onUnlock(f) { onUnlock = f; },
     enable(on) {
       enabled = on;
+      resetTouch();
       if (!on) { down.clear(); pressed.clear(); look.x = look.y = 0; if (locked) document.exitPointerLock?.(); }
     },
     lock() { if (!isTouch && canvas.requestPointerLock && !locked) { try { const p = canvas.requestPointerLock(); p?.catch?.(() => {}); } catch { /* ignore */ } } },
