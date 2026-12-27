@@ -17,9 +17,11 @@ const PAL = {
   glow: { mud: C(0x3a2f4a), sand: C(0xe7c1c9), rock: C(0x5d4a6e), moss: C(0x2f6b66), violet: C(0x6a4fa0), teal: C(0x2f8a7a), blue: C(0x48707f) },
 };
 const DEEP = C(0x35505a);
+const SHALLOW = C(0x5fc3b4);
 export function islandColor(I, h, ny, x, z, n, out) {
   shade(I, h, ny, x, z, n, out);
-  // the sea floor fades to dark blue-grey further down
+  // under water the floor takes on the sea's tint, then fades to dark blue-grey further down
+  if (h < -0.2) out.lerp(SHALLOW, clamp((-h - 0.2) / 3, 0, 0.45));
   if (h < -2.5) out.lerp(DEEP, clamp((-h - 2.5) / 9, 0, 0.85));
   return out;
 }

@@ -92,7 +92,8 @@ export function createHud(W) {
 
   function drawBig(S) {
     const cv = el.bigCanvas, box = cv.parentElement.getBoundingClientRect();
-    const size = Math.floor(Math.min(box.width - 24, box.height - 90));
+    const used = el.big.querySelector('.bm-head').offsetHeight + el.big.querySelector('.bm-legend').offsetHeight + parseFloat(getComputedStyle(el.big).paddingTop) + parseFloat(getComputedStyle(el.big).paddingBottom) + 24;
+    const size = Math.max(120, Math.floor(Math.min(box.width - 32, box.height - used)));
     const dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== size * dpr) { cv.width = cv.height = size * dpr; cv.style.width = cv.style.height = size + 'px'; cv.previousElementSibling.style.width = size + 'px'; }
     const c = cv.getContext('2d');

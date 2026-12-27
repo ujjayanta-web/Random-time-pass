@@ -99,11 +99,14 @@ screen with a phone keypad underneath (2 4 6 8 move, 5 selects). Arrow keys, Ent
 | Code Crack | find a secret four-digit code from right-spot and wrong-spot clues | number keys, * and # |
 
 **Emerald Wilds** (`games/jungle/`, live at **https://ujjayanta-web.github.io/Random-time-pass/games/jungle/**).
-An original 3D open-world jungle game seen from behind the explorer. Walk, run, swim, drive jeeps and boats around one
-island (a ranger base, a riverside village, a river gorge with a bridge, a lake, an old temple and two poacher camps).
-Five story missions start at yellow beams: Supply Run, River Patrol, Free the Birds, The Jade Mask and Shut Down East
-Camp. Poachers raise an alert of up to three eyes and chase you in jeeps and on foot; ram their jeeps to stop them.
-Twenty golden idols are hidden around the island. Keyboard and mouse (WASD, Shift, Space, E, M, Esc) or touch
+An original 3D open-world jungle game seen from behind the explorer. Walk, run, swim, drive jeeps and boats around
+Emerald Isle (a ranger base, a riverside village, a river gorge with a bridge, a lake, an old temple and two poacher
+camps). Five story missions start at yellow beams: Supply Run, River Patrol, Free the Birds, The Jade Mask and Shut Down
+East Camp. Poachers raise an alert of up to three eyes and chase you in jeeps and on foot; ram their jeeps to stop them.
+Four piers on Emerald Isle have boats to four outer islands, each with its own side mission: Ember Isle (a volcano with
+lava, steam vents and Volcano Watch; Volcano Samples), Coral Atoll (a lagoon, a lighthouse and a shipwreck; Shipwreck
+Salvage), Frost Peak (a snowy mountain, a frozen pond and a hut; The Lost Climber) and Glowcap Hollow (giant glowing
+mushrooms with springy caps and a stone circle; Glow Spores). Forty golden idols are hidden across the five islands. Keyboard and mouse (WASD, Shift, Space, E, M, Esc) or touch
 (left side moves, right side looks, buttons for use, jump and run). Progress and settings are saved in the browser
 under `emerald-wilds-v1`.
 
@@ -114,10 +117,12 @@ games/jungle/cover.jpg       the picture on the arcade hub and in link previews
 games/jungle/lib/three.min.js  Three.js r188, minified, MIT licence in THREE-LICENSE.txt (the one library used)
 games/jungle/js/noise.js     seeded random numbers and value noise
 games/jungle/js/terrain.js   the island's height map, river, lake, road loop and bridge
-games/jungle/js/world.js     terrain mesh, water, sky, plants, buildings, collision shapes, map picture
+games/jungle/js/world.js     terrain meshes, water, sky and clouds, plants, buildings, piers, collision shapes, map picture
+games/jungle/js/islands.js   height maps of the four outer islands
+games/jungle/js/isles.js     the outer islands' colours, plants, buildings, hazards and moving parts
 games/jungle/js/models.js    low-poly people, jeep, boat, animals and props made from simple shapes
 games/jungle/js/actors.js    the player, vehicle physics, poacher AI, alert level, villagers and animals
-games/jungle/js/missions.js  the five missions, idols and things to use with E
+games/jungle/js/missions.js  the five story missions, four island missions, idols and things to use with E
 games/jungle/js/hud.js       on-screen display, minimap and big map
 games/jungle/js/input.js     keyboard, mouse look and touch controls
 games/jungle/js/audio.js     sound made with WebAudio

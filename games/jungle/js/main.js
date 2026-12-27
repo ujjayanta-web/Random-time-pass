@@ -212,10 +212,16 @@ $('#s-reset').addEventListener('click', e => {
 });
 $('#b-play').addEventListener('click', () => play());
 $('#b-resume').addEventListener('click', () => resume());
-$('#b-map').addEventListener('click', () => { resume(); hud.showMap(true); });
+// the big map frees the mouse so its buttons can be clicked, and takes it back when it closes
+function setMap(on) {
+  hud.showMap(on);
+  if (on) document.exitPointerLock?.();
+  else if (state === 'play') input.lock();
+}
+$('#b-map').addEventListener('click', () => { resume(); setMap(true); });
 $('#b-title').addEventListener('click', () => { persist(); toTitle(); });
 $('#b-abandon').addEventListener('click', () => { M.abandon(); resume(); });
-$('#bm-close').addEventListener('click', () => hud.showMap(false));
+$('#bm-close').addEventListener('click', () => setMap(false));
 
 function play() {
   audio.resume();
@@ -319,7 +325,7 @@ function tick(dt) {
   if (state === 'play') {
     t += dt;
     if (input.pressed('pause')) { pause(); input.endFrame(); return; }
-    if (input.pressed('map')) hud.showMap(!hud.mapOpen);
+    if (input.pressed('map')) setMap(!hud.mapOpen);
     // the island waits while the big map is open
     if (hud.mapOpen) { hud.update(0, hudState(null)); input.takeLook(); input.endFrame(); return; }
     if (input.pressed('horn') && A.player.vehicle) audio.play('horn');

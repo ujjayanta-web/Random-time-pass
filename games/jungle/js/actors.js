@@ -472,7 +472,9 @@ export function createActors(scene, W, game) {
         player.airT += dt;
         if (player.y <= g) {
           const soft = here?.pads.some(q => Math.abs(g - q.top) < 0.3 && Math.abs(player.x - q.x) < q.hw && Math.abs(player.z - q.z) < q.hw);
-          if (player.vy < -14 && !soft) hurtPlayer(Math.round((-player.vy - 14) * 4), player.x, player.z, 0, 'fall');
+          // the spongy moss of Glowcap Hollow takes most of the sting out of a fall from a cap
+          const cushion = here?.key === 'glow' ? 0.4 : 1;
+          if (player.vy < -14 && !soft) hurtPlayer(Math.round((-player.vy - 14) * 4 * cushion), player.x, player.z, 0, 'fall');
           if (player.vy < -6) fx.emit(player.x, g + 0.1, player.z, 5, { color: 0xb59a72, speed: 1.5, up: 0.8, life: 0.6, grav: 2 });
           player.y = g; player.vy = 0;
         }

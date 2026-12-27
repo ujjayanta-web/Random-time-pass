@@ -172,12 +172,12 @@ export function buildWorld(scene, { shadows = true } = {}) {
       transformed.z += sin(wpw.x * 0.09 + uTime * 1.1) * 0.16 + sin(wpw.z * 0.12 - uTime * 0.9) * 0.13 + sin((wpw.x + wpw.z) * 0.045 + uTime * 0.55) * 0.22;`);
     sh.fragmentShader = 'uniform float uTime;\nuniform sampler2D uDepth;\nuniform vec4 uMap;\nvarying vec2 vWXZ;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', `
       float dep = texture2D(uDepth, (vWXZ - uMap.xy) / uMap.z).r * 16.0;
-      vec3 wc = mix(vec3(0.33, 0.80, 0.76), diffuse, smoothstep(0.4, 3.5, dep));
+      vec3 wc = mix(vec3(0.26, 0.74, 0.72), diffuse, smoothstep(0.4, 3.5, dep));
       wc = mix(wc, vec3(0.09, 0.36, 0.52), smoothstep(4.0, 12.0, dep));
       float ripple = sin(vWXZ.x * 0.7 + uTime * 1.6) * sin(vWXZ.y * 0.6 - uTime * 1.3);
       float foam = (1.0 - smoothstep(0.05, 0.75 + ripple * 0.2, dep)) * (0.55 + 0.45 * sin(dep * 9.0 - uTime * 2.2));
       wc = mix(wc, vec3(0.96, 0.99, 1.0), clamp(foam, 0.0, 1.0) * 0.85);
-      vec4 diffuseColor = vec4(wc, mix(0.62, 0.93, smoothstep(0.5, 8.0, dep)) + foam * 0.2);`);
+      vec4 diffuseColor = vec4(wc, mix(0.4, 0.93, smoothstep(0.3, 9.0, dep)) + foam * 0.25);`);
   };
   const water = new THREE.Mesh(new THREE.PlaneGeometry(960, 960, 96, 96), waterMat);
   water.rotation.x = -Math.PI / 2;
@@ -257,11 +257,18 @@ export function buildWorld(scene, { shadows = true } = {}) {
     c.fillText(text, 256, 68);
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }));
-    m.position.set(x, y + 2.0, z);
-    m.rotation.y = yaw;
-    scene.add(m);
+    // a wooden board lettered on both faces, so it reads the right way round from either side
+    const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ map: tex });
+    const board = new THREE.Mesh(signBoard, signWood), front = new THREE.Mesh(signFace, mat), back = new THREE.Mesh(signFace, mat);
+    front.position.z = 0.051;
+    back.position.z = -0.051; back.rotation.y = Math.PI;
+    g.add(board, front, back);
+    g.position.set(x, y + 2.0, z);
+    g.rotation.y = yaw;
+    scene.add(g);
   }
+  const signBoard = new THREE.BoxGeometry(3.74, 1.02, 0.1), signFace = new THREE.PlaneGeometry(3.6, 0.9);
+  const signWood = new THREE.MeshLambertMaterial({ color: 0x6b4c34 });
 
   // a boat should start facing open water: the clearest heading near the one we would like
   function clearYaw(x, z, prefer) {

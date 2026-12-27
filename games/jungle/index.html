@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Emerald Wilds · a 3D jungle island adventure</title>
-<meta name="description" content="Explore a jungle island in 3D: drive jeeps and boats, take on five missions against poachers and hunt for twenty golden idols. Free, in your browser, no install.">
+<meta name="description" content="Explore five islands in 3D: drive jeeps, sail boats to a volcano, a coral atoll, a snowy peak and a glowing mushroom hollow, take on nine missions and hunt for forty golden idols. Free, in your browser, no install.">
 <link rel="canonical" href="https://ujjayanta-web.github.io/Random-time-pass/games/jungle/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Emerald Wilds">
-<meta property="og:description" content="A 3D jungle island adventure in your browser: jeeps, boats, poachers, missions and golden idols.">
+<meta property="og:description" content="A 3D island adventure in your browser: jeeps, boats, poachers, five islands, nine missions and golden idols.">
 <meta property="og:url" content="https://ujjayanta-web.github.io/Random-time-pass/games/jungle/">
 <meta property="og:image" content="https://ujjayanta-web.github.io/Random-time-pass/games/jungle/cover.jpg">
 <meta name="theme-color" content="#0f2a1c">
@@ -16,9 +16,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="jungle.css">
+<link rel="stylesheet" href="jungle.css?v=2">
+<!-- the version stamp makes browsers fetch all the game files fresh together after an update -->
+<script type="importmap">
+{ "imports": {
+  "./js/actors.js": "./js/actors.js?v=2",
+  "./js/audio.js": "./js/audio.js?v=2",
+  "./js/hud.js": "./js/hud.js?v=2",
+  "./js/input.js": "./js/input.js?v=2",
+  "./js/islands.js": "./js/islands.js?v=2",
+  "./js/isles.js": "./js/isles.js?v=2",
+  "./js/main.js": "./js/main.js?v=2",
+  "./js/missions.js": "./js/missions.js?v=2",
+  "./js/models.js": "./js/models.js?v=2",
+  "./js/noise.js": "./js/noise.js?v=2",
+  "./js/terrain.js": "./js/terrain.js?v=2",
+  "./js/world.js": "./js/world.js?v=2"
+} }
+</script>
 <link rel="modulepreload" href="lib/three.min.js">
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </head>
 <body>
 <canvas id="view" aria-label="Emerald Wilds game view"></canvas>
@@ -72,7 +89,7 @@
 
   <div class="panel" id="p-title" hidden>
     <h1 class="logo">Emerald<br>Wilds</h1>
-    <p class="tag">A jungle island in 3D. Drive jeeps and boats, outsmart poachers, and find the golden idols.</p>
+    <p class="tag">A jungle island in 3D, and four wild islands across the sea. Drive jeeps, sail boats, outsmart poachers, and find the golden idols.</p>
     <div class="btns">
       <button type="button" class="btn big" id="b-play">Play</button>
       <button type="button" class="btn" data-panel="p-help">How to play</button>
@@ -116,11 +133,12 @@
         <p class="small">On a phone: drag on the left to move, drag on the right to look, and use the buttons.</p>
       </div>
       <div>
-        <h3>The island</h3>
+        <h3>The islands</h3>
         <p>Walk into a <b class="y">yellow beam</b> to start the next mission. Green beams and the minimap show where to go.</p>
+        <p>Boats wait at the four piers round Emerald Isle. Each one goes to an outer island with its own mission: a volcano, a coral atoll, a snowy peak and a hollow of giant glowing mushrooms. Bounce on the spotted caps, and keep out of the lava.</p>
         <p>Poachers raise the <b>alert eyes</b> when they see you. More eyes mean more jeeps chase you. Stay out of sight to lose them, or get back to the Ranger Base.</p>
         <p>Ram a poacher jeep fast to stop it. Bump a poacher on foot with a vehicle and they get dizzy. If your health runs out, you wake up at the base.</p>
-        <p>Twenty <b class="y">golden idols</b> are hidden around the island.</p>
+        <p>Forty <b class="y">golden idols</b> are hidden across the five islands.</p>
       </div>
     </div>
     <div class="btns"><button type="button" class="btn" data-back>Back</button></div>

@@ -124,6 +124,13 @@ input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--sun); }
 .bm-legend .k { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-left: 10px; border: 2px solid #1b2414; }
 .k.you { background: #fff; } .k.next { background: var(--sun); } .k.camp { background: var(--red); } .k.boat { background: #9fe0ff; border-radius: 2px; }
 .bm-btns { display: flex; gap: 8px; }
+.bm-btns .btn { white-space: nowrap; }
+@media (max-width: 520px), (max-height: 460px) {
+  .bm-head h2 { font-size: 18px; }
+  .bm-btns .btn { padding: 7px 12px; font-size: 14px; }
+  #bigmap { gap: 6px; padding-top: max(8px, var(--safe-t)); padding-bottom: max(8px, var(--safe-b)); }
+  .bm-legend { font-size: 12px; }
+}
 
 /* ---------- touch controls ---------- */
 #touch { position: fixed; inset: 0; z-index: 12; touch-action: none; }
@@ -163,4 +170,12 @@ body.touch .h-toast { bottom: calc(160px + var(--safe-b)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* short landscape phones: buttons on the left, mission list on the right */
+@media (max-height: 460px) and (min-width: 600px) {
+  #p-pause:not([hidden]) { width: min(780px, 100%); display: grid; grid-template-columns: minmax(220px, 1fr) 1.25fr; gap: 4px 28px; align-items: start; padding: 16px 24px; }
+  #p-pause h2 { grid-column: 1 / -1; margin: 0 0 4px; }
+  #p-pause .btns { gap: 8px; }
+  #p-pause .btn { min-height: 40px; }
+  #p-pause .mlist { margin: 0; gap: 4px; font-size: 13px; }
 }
