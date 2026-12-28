@@ -405,7 +405,9 @@ export function createActors(scene, W, game) {
     const sprint = input.down('sprint') || (input.isTouch && m.mag > 0.92);
     const depth = depthAt(player.x, player.z);
     player.swimming = depth > 1.3 && player.y < WATER - 0.6 || (player.swimming && depth > 1.05 && player.y < WATER - 0.3);
-    let speed = player.swimming ? 3.4 : sprint ? 8.2 : 4.6;
+    // a bounce off a springy cap carries you at full speed with a good grip on the air, so the next cap is in reach
+    player.bounceT = Math.max(0, (player.bounceT || 0) - dt);
+    let speed = player.swimming ? 3.4 : sprint || player.bounceT > 0 ? 8.2 : 4.6;
     speed *= Math.min(1, m.mag * 1.15);
     if (player.downT > 0) { player.downT -= dt; dx = dz = 0; speed = 0; }
     const grounded = player.y <= groundAt(player.x, player.z, player.y) + 0.05;
@@ -413,7 +415,7 @@ export function createActors(scene, W, game) {
     const onIce = !!ice && grounded && Math.abs(player.y - ice.y) < 0.4 && Math.hypot(player.x - ice.x, player.z - ice.z) < ice.r;
     if (onIce) speed *= 1.15;
     player.launchT = Math.max(0, (player.launchT || 0) - dt);
-    const k = player.launchT > 0 ? 0 : player.downT > 0 ? 2 : onIce ? 1.4 : grounded || player.swimming ? 12 : 2.5;
+    const k = player.launchT > 0 ? 0 : player.downT > 0 ? 2 : onIce ? 1.4 : grounded || player.swimming ? 12 : player.bounceT > 0 ? 5 : 2.5;
     player.vx = lerp(player.vx, dx * speed, clamp(k * dt, 0, 1));
     player.vz = lerp(player.vz, dz * speed, clamp(k * dt, 0, 1));
     const ox = player.x, oz = player.z;
@@ -461,7 +463,7 @@ export function createActors(scene, W, game) {
         // springy mushroom caps throw you up high
         const pad = here?.pads.find(q => Math.abs(player.y - q.top) < 0.3 && Math.abs(player.x - q.x) < q.hw && Math.abs(player.z - q.z) < q.hw);
         if (pad && player.downT <= 0) {
-          player.vy = pad.v * (input.down('jump') ? 1.12 : 1); player.y += 0.05;
+          player.vy = pad.v * (input.down('jump') ? 1.12 : 1); player.y += 0.05; player.bounceT = 2.2;
           game.sfx('bounce');
           fx.emit(player.x, player.y + 0.2, player.z, 10, { color: 0xbaffef, speed: 2.6, up: 2.5, life: 0.8, grav: 3 });
         }

@@ -19,7 +19,7 @@ export const ISLE_MISSIONS = [
   { id: 'samples', isle: 'ember', name: 'Volcano Samples', reward: 350, where: 'Ember Isle dock', blurb: 'Volcano Watch needs three glowing crystals from the crater rim. Keep away from the lava and the steam vents.' },
   { id: 'salvage', isle: 'coral', name: 'Shipwreck Salvage', reward: 350, where: 'Coral Atoll dock', blurb: 'A storm scattered cargo from the old wreck. Take a boat, pick up all five floating crates and bring them to the dock.' },
   { id: 'climber', isle: 'frost', name: 'The Lost Climber', reward: 400, where: 'Frost Peak dock', blurb: 'A climber is stuck near the summit. Find them and lead them down to the Mountain Hut.' },
-  { id: 'spores', isle: 'glow', name: 'Glow Spores', reward: 400, where: 'Glowcap Hollow dock', blurb: 'Collect six glowing spores floating over the giant mushrooms. Bounce on the spotted caps to reach the high ones.' },
+  { id: 'spores', isle: 'glow', name: 'Glow Spores', reward: 400, where: 'Glowcap Hollow dock', blurb: 'Collect six glowing spores floating over the giant mushrooms. Jump on a small spotted mushroom by the green beam, then bounce up from cap to cap to reach them.' },
   // the second mission on each island opens once its first is done, and starts somewhere else on the island
   { id: 'eruption', isle: 'ember', after: 'samples', at: 'start2', name: 'Eruption!', reward: 450, where: 'Volcano Watch', blurb: 'The volcano is waking up! Grab the two seismic sensors on the slopes, run for a boat through the falling lava rocks, and sail clear.' },
   { id: 'regatta', isle: 'coral', after: 'salvage', at: 'start2', boat: true, name: 'Atoll Regatta', reward: 450, where: 'the yellow beam off Coral Atoll dock, by boat', blurb: 'Race the lighthouse keeper once round the atoll. Steer through every ring and cross the finish first.' },
@@ -182,7 +182,7 @@ export function createMissions(scene, W, A, game) {
     if (def.isle) D.isle = isleOf(def.isle);
     if (def.id === 'samples') { D.got = 0; D.items = D.isle.samples.map(p => item(crystalMesh(), p.x, p.y - 0.1, p.z, 1.9, 2.4)); active.timer = 240; }
     if (def.id === 'salvage') { D.got = 0; D.items = D.isle.crateSpots.map(p => item(cargoMesh(), p.x, WATER + 0.2, p.z, 4.6, 4)); active.timer = 200; }
-    if (def.id === 'spores') { D.got = 0; D.items = D.isle.sporeSpots.map(p => item(sporeMesh(), p.x, p.y, p.z, 1.9, 1.9)); active.timer = 180; }
+    if (def.id === 'spores') { D.got = 0; D.items = D.isle.sporeSpots.map(p => Object.assign(item(sporeMesh(), p.x, p.y, p.z, 1.9, 1.9), { pad: p.pad })); active.timer = 180; }
     if (def.id === 'climber') { const c = D.isle.climberSpot; D.npc = A.addFollower(CLIMBER_LOOK, c.x, c.z); }
     D.extra = [];
     if (def.id === 'eruption') {
@@ -478,9 +478,12 @@ export function createMissions(scene, W, A, game) {
       }
     } else if (def.id === 'spores') {
       pickUps(a, D, false);
-      ui.text = 'Collect the spores floating over the giant mushrooms.';
+      // on the ground, show where the nearest climb starts; up on the caps, how to keep going
+      const left = D.items.filter(it => !it.taken), low = P.y < W.heightAt(P.x, P.z) + 2.5;
+      ui.text = !low ? 'Steer to the next cap. Hold Jump as you land to bounce higher.' : 'Jump on the small spotted mushroom, then bounce up cap to cap.';
       ui.count = `${D.got}/${D.items.length}`;
-      for (const it of D.items) if (!it.taken) ui.targets.push(it);
+      for (const it of left) ui.targets.push(it);
+      if (low && left.length) { const pd = left.map(it => it.pad).sort((x, y) => d2(x, P) - d2(y, P))[0]; setGoal(pd, pd.top); }
       if (D.got >= D.items.length) return finish(true);
     } else if (def.id === 'eruption') {
       lavaBombs(a.dt, s, D, true);

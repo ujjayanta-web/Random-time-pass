@@ -414,8 +414,14 @@ export function buildIsle(I, K) {
       isle.giants.push({ x: p.x, z: p.z, top: capTop, bouncy: !!bouncy });
       avoid(p.x, p.z, cr + 0.5);
     }
-    // spores for the mission: above the three tallest caps and the middle ones
-    isle.sporeSpots = [2, 5, 8, 1, 4, 7].map(i => { const g = isle.giants[i]; return { x: g.x, z: g.z, y: g.top + (g.bouncy ? 4 : 1.2) }; });
+    // each springy cap throws you 2.5 m higher than the next cap up its staircase (gravity is 20), so every climb is in reach
+    for (const pd of isle.pads) {
+      let rise = 0;
+      for (const g of isle.giants) { const d = Math.hypot(g.x - pd.x, g.z - pd.z); if (d > 1 && d < 12 && g.top > pd.top) rise = Math.max(rise, g.top - pd.top); }
+      if (rise > 0) pd.v = Math.max(pd.v, Math.sqrt(2 * 20 * (rise + 2.5)));
+    }
+    // spores for the mission: above the three tallest caps and the middle ones; each climb starts on a squat spotted cap
+    isle.sporeSpots = [2, 5, 8, 1, 4, 7].map(i => { const g = isle.giants[i], pad = isle.giants[9 + Math.floor(i / 3)]; return { x: g.x, z: g.z, y: g.top + (g.bouncy ? 4 : 1.2), pad }; });
     isle.idolSpots.push({ x: isle.giants[8].x, z: isle.giants[8].z, y: isle.giants[8].top });
     // the stone circle round the pond
     for (let k = 0; k < 9; k++) {
