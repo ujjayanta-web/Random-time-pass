@@ -519,7 +519,10 @@ export function buildWorld(scene, { shadows = true } = {}) {
   const B = T.bridge;
   if (B) {
     const fx = Math.sin(B.yaw), fz = Math.cos(B.yaw), rx = -fz, rz = fx;
-    box(B.x, B.top - 0.6, B.z, B.w, 0.6, B.len, 0x8a6a45, B.yaw);
+    // the deck is a flat surface to stand and drive on, never a wall: a jeep climbing an end ramp rolls
+    // straight onto it (a solid box here stopped jeeps coming up the lower bank's ramp)
+    box(B.x, B.top - 0.6, B.z, B.w, 0.6, B.len, 0x8a6a45, B.yaw, { solid: false });
+    cols.ramp(B.x, B.z, B.w / 2, B.len / 2, B.yaw, B.top, B.top);
     for (let k = 0; k < B.len; k += 1.2) add(new Box(B.w, 0.05, 0.9), k % 2.4 < 1.2 ? 0x9a7a52 : 0x82643f, B.x + fx * (k - B.len / 2 + 0.6), B.top + 0.02, B.z + fz * (k - B.len / 2 + 0.6), 0, B.yaw, 0);
     for (const s of [1, -1]) {
       const cx = B.x + rx * (B.w / 2 - 0.15) * s, cz = B.z + rz * (B.w / 2 - 0.15) * s;
@@ -794,6 +797,7 @@ export function buildWorld(scene, { shadows = true } = {}) {
     for (const o of cols.list) if (o.t === 1 && o.hw > 1.2) {
       c.save(); c.translate(px(o.x), pz(o.z)); c.rotate(-Math.atan2(o.s, o.c)); c.fillRect(-o.hw / MPX, -o.hd / MPX, o.hw * 2 / MPX, o.hd * 2 / MPX); c.restore();
     }
+    if (T.bridge) { const B = T.bridge; c.save(); c.translate(px(B.x), pz(B.z)); c.rotate(-B.yaw); c.fillRect(-B.w / 2 / MPX, -B.len / 2 / MPX, B.w / MPX, B.len / MPX); c.restore(); }
   }
 
   /* ---------- queries used by everything that moves ---------- */
