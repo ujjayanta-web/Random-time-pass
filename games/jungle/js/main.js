@@ -9,8 +9,41 @@ import { createAudio } from './audio.js';
 import { WATER } from './terrain.js';
 import { clamp, lerp } from './noise.js';
 
+window.__ewBoot = 1; // the page's start-up check: the game's code runs in this browser
 const $ = s => document.querySelector(s);
 const KEY = 'emerald-wilds-v1';
+
+/* ---------- sharing, installing and the offline copy ---------- */
+const GAME_URL = 'https://ujjayanta-web.github.io/Random-time-pass/games/jungle/';
+const ARCADE_URL = 'https://ujjayanta-web.github.io/Random-time-pass/games/';
+// on the game's own site; inside a game portal's frame there is no offline copy or install, and links open the arcade
+const HOME = /(^|\.)github\.io$/.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname);
+if (HOME && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if (!HOME) for (const a of document.querySelectorAll('a[href^="../"]')) { a.href = ARCADE_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'More free games at Time Pass Arcade ↗'; }
+const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+let installEvent = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (HOME) $('#b-install').hidden = false; });
+addEventListener('appinstalled', () => { installEvent = null; $('#b-install').hidden = true; });
+$('#b-install').addEventListener('click', async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  try { await installEvent.userChoice; } catch { /* closed */ }
+  installEvent = null; $('#b-install').hidden = true;
+});
+const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (HOME && iOS && !standalone) $('#t-ios').hidden = false;
+$('#b-share').addEventListener('click', async () => {
+  const b = $('#b-share'), data = { title: 'Emerald Wilds', text: 'Play Emerald Wilds, a free 3D island adventure in your browser: jeeps, boats, poachers and golden idols.', url: GAME_URL };
+  const said = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Share'; }, 2200); };
+  if (navigator.share) { try { await navigator.share(data); } catch { /* closed the share sheet */ } return; }
+  try { await navigator.clipboard.writeText(GAME_URL); said('Link copied!'); return; } catch { /* no clipboard */ }
+  const t = document.createElement('textarea');
+  t.value = GAME_URL; t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* old browser */ }
+  t.remove();
+  said(ok ? 'Link copied!' : GAME_URL);
+});
 
 function loadSave() {
   const fresh = { done: [], idols: [], points: 0, settings: {} };

@@ -42,6 +42,9 @@ h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: v
 .btn.big { background: var(--sun); border-color: var(--sun); color: var(--deep); font-size: 19px; min-height: 56px; }
 .btn.big:hover { background: #ffe06e; }
 .btn.line { background: transparent; border-color: rgba(246,239,216,.45); font-weight: 500; }
+.btns.two { flex-direction: row; gap: 10px; }
+.btns.two .btn { flex: 1; min-height: 42px; font-size: 15px; padding: 0 12px; }
+.tip { margin: 12px 0 0; max-width: 34ch; }
 .btn.small { min-height: 38px; font-size: 14px; padding: 0 16px; }
 .btn:focus-visible, .seg button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 .progress { margin: 18px 0 0; font-size: 14px; color: #cfe8d6; }

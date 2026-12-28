@@ -11,31 +11,45 @@
 <meta property="og:description" content="A 3D island adventure in your browser: jeeps, boats, poachers, five islands, thirteen missions and golden idols.">
 <meta property="og:url" content="https://ujjayanta-web.github.io/Random-time-pass/games/jungle/">
 <meta property="og:image" content="https://ujjayanta-web.github.io/Random-time-pass/games/jungle/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="A green jeep on a jungle road in Emerald Wilds">
+<meta property="og:site_name" content="Time Pass Arcade">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Emerald Wilds · a free 3D island adventure">
+<meta name="twitter:description" content="Drive jeeps, sail to four wild islands, outsmart poachers and find forty golden idols. Plays in your browser, on phones too.">
+<meta name="twitter:image" content="https://ujjayanta-web.github.io/Random-time-pass/games/jungle/cover.jpg">
 <meta name="theme-color" content="#0f2a1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emerald Wilds">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='2' y='2' width='32' height='32' rx='9' fill='%230f2a1c'/%3E%3Cpath d='M18 6c6 4 9 9 9 14a9 9 0 0 1-18 0c0-5 3-10 9-14z' fill='%232fbf7a'/%3E%3Cpath d='M18 10v20' stroke='%230f2a1c' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="jungle.css?v=6">
+<link rel="stylesheet" href="jungle.css?v=7">
 <!-- the version stamp makes browsers fetch all the game files fresh together after an update -->
 <script type="importmap">
 { "imports": {
-  "./js/actors.js": "./js/actors.js?v=6",
-  "./js/audio.js": "./js/audio.js?v=6",
-  "./js/hud.js": "./js/hud.js?v=6",
-  "./js/input.js": "./js/input.js?v=6",
-  "./js/islands.js": "./js/islands.js?v=6",
-  "./js/isles.js": "./js/isles.js?v=6",
-  "./js/main.js": "./js/main.js?v=6",
-  "./js/missions.js": "./js/missions.js?v=6",
-  "./js/models.js": "./js/models.js?v=6",
-  "./js/noise.js": "./js/noise.js?v=6",
-  "./js/terrain.js": "./js/terrain.js?v=6",
-  "./js/world.js": "./js/world.js?v=6"
+  "./js/actors.js": "./js/actors.js?v=7",
+  "./js/audio.js": "./js/audio.js?v=7",
+  "./js/hud.js": "./js/hud.js?v=7",
+  "./js/input.js": "./js/input.js?v=7",
+  "./js/islands.js": "./js/islands.js?v=7",
+  "./js/isles.js": "./js/isles.js?v=7",
+  "./js/main.js": "./js/main.js?v=7",
+  "./js/missions.js": "./js/missions.js?v=7",
+  "./js/models.js": "./js/models.js?v=7",
+  "./js/noise.js": "./js/noise.js?v=7",
+  "./js/terrain.js": "./js/terrain.js?v=7",
+  "./js/world.js": "./js/world.js?v=7"
 } }
 </script>
 <link rel="modulepreload" href="lib/three.min.js">
-<script type="module" src="js/main.js?v=6"></script>
+<script type="module" src="js/main.js?v=7"></script>
 </head>
 <body>
 <canvas id="view" aria-label="Emerald Wilds game view"></canvas>
@@ -94,7 +108,12 @@
       <button type="button" class="btn big" id="b-play">Play</button>
       <button type="button" class="btn" data-panel="p-help">How to play</button>
       <button type="button" class="btn" data-panel="p-set">Settings</button>
+      <div class="btns two">
+        <button type="button" class="btn line" id="b-share">Share</button>
+        <button type="button" class="btn line" id="b-install" hidden>Install</button>
+      </div>
     </div>
+    <p class="small tip" id="t-ios" hidden>To keep it on your home screen, tap Safari’s share icon, then Add to Home Screen.</p>
     <p class="progress" id="t-progress"></p>
     <p class="small"><a href="../#adventure">← Back to Time Pass Arcade</a></p>
   </div>
@@ -169,5 +188,17 @@
   </div>
 </div>
 <noscript><p class="nojs">Emerald Wilds needs JavaScript to run.</p></noscript>
+<script>
+// a browser too old for the game's code never starts it: say so instead of showing the loading screen for ever
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    if (window.__ewBoot) return;
+    var l = document.getElementById('p-load'), e = document.getElementById('p-error'), m = document.getElementById('err-msg');
+    if (!l || !e || !m) return;
+    l.hidden = true; e.hidden = false;
+    m.textContent = 'Emerald Wilds couldn\u2019t start. Check your connection and reload the page. If that doesn\u2019t help, this browser may be too old: update it, or open the game in a recent Chrome, Safari, Firefox or Edge.';
+  }, 1500);
+});
+</script>
 </body>
 </html>
